@@ -1,16 +1,5 @@
 # high resolution spatial omics datasets
 
-## Research Tasks
-
-### Brain Tissue Studies
-- **Cortex, subventricular zone, and olfactory bulb**: Successfully mapped spatial cell atlases across different mouse brain regions
-- **Cell type identification**: Unbiased identification of cell classes and their spatial organization
-- **Subcellular localization**: Revealed mRNA localization patterns within cells
-
-### Cell-Cell Communication
-- **Ligand-receptor pairs**: Discovered molecular communication networks between neighboring cells
-- **Spatial proximity analysis**: Analyzed spatial contact frequencies between different cell types
-
 ## Dataset Overview
 
 Based on the seqFISH+ paper and related spatial transcriptomics technologies, we have compiled the following datasets:
@@ -60,8 +49,7 @@ Based on the seqFISH+ paper and related spatial transcriptomics technologies, we
 NIH/3T3 Cell Line seqFISH+
 - 已经处理好的 cell adata: https://drive.google.com/file/d/1GMd7dIbY9JWIY7THQmGOg7tyUz6jKllN/view?usp=drive_link
 - spot dataframe: https://drive.google.com/file/d/1MV0IC1OD3vcdWmkngSB4qkqmisorQPU7/view?usp=drive_link
-- 处理code: 
-
+- 处理code: peek_seqfish.ipynb
 
 ## Dataset Summary Table
 
@@ -74,9 +62,72 @@ NIH/3T3 Cell Line seqFISH+
 | Xenium_hbc_Sample1_Rep2 | 31,850,389 | 118,711 | 313 | 1 | - | - | - | Breast | Xenium | Cancer | Homo sapiens | Tumor microenvironment mapping | - |
 | CosMx_Lung5_Rep1 | 37,226,610 | 100,322 | 980 | 1 | 30 | - | - | Lung | CosMx SMI | Cancer | Homo sapiens | High-plex subcellular imaging | 4 |
 
-## Impact and Significance
+# Research Tasks
 
-- **Transcriptome-scale spatial profiling**: Enabling comprehensive gene expression analysis in spatial context
-- **Discovery-driven research**: Facilitating unbiased exploration of biological processes in situ
-- **Multi-scale analysis**: From subcellular localization to tissue-level organization
-- **Disease understanding**: Providing spatial context to disease mechanisms and progression
+## gene-level tasks
+1. gene spatial pattern classification (又称subcellular localization)
+- baselines:
+    - Bento
+    - ELLA
+    - SPRAWL
+- 只有高分辨率数据可以做
+- datasets:
+    - Human Lung Cancer Tissue CosMx
+    - NIH/3T3 seqFISH+
+    - U2-OS cells merFISH
+
+2. perturbation prediction
+最近炒的很火的virtual cell概念。
+- baselines:
+    - scFoundation (在embedding基础上加GEARS模型)
+    - STATE
+- 需要有扰动前后的对照数据基因表达, 前述数据都不满足
+
+## cell-level tasks
+1. cell annotation (又称cell type classification)
+- baselines:
+    - TOSICA, cell2location, scSeudoMap, TACCO
+- datasets:
+    - MOp merFISH
+    - Human breast cancer xenium
+    - AD STARmap PLUS
+    - Human Lung Cancer Tissue CosMx
+
+2. gene imputation
+- baselines:
+    - Tangram, gimVI, SpaGE, SpotDiff, stDiff, stAI
+- datasets:
+    - 所有data都可以做
+- 有的baseline是为scRNA-seq数据设计的，有的是为低分辨率ST数据设计的，有的是为低分辨率ST数据，但用了scRNA-seq数据作为额外信息
+
+3. cross-omics translation
+- baselines:
+    - BABEL, cTP-net, JAMIE, Polarbear, sciPENN
+- datasets:
+    - AD STARmap PLUS
+    - Human breast cancer 
+
+## Task Summary Table
+
+| Task | Baseline | 描述 | 实现情况 | Baseline来源 | 
+|------|----| --- | --- | --- |
+| gene spatial pat cls | Bento |  | 没写，但对这篇paper比较了解 | [Genome Bio-24] Bento: a toolkit for subcellular analysis of spatial transcriptomics data |
+| gene spatial pat cls | ELLA | | 没写，这个月要写 | [arxiv-24] ELLA: Modeling Subcellular Spatial Variation of Gene Expression within Cells in High-Resolution Spatial Transcriptomics |
+| gene spatial pat cls | SPRAWL | | 没写，这个月要写 | [comp & system bio-23] Statistical analysis supports pervasive RNA subcellular localization and alternative 3’ UTR regulation |
+| perturbation pred | scFoundation+GEARS | | 没写，但对这篇paper比较了解 | [NM-24] Large-scale foundation model on single-cell transcriptomics |
+| perturbation pred | STATE | | 没写 | Arc institute |
+| cell ann | TOSICA | | 没写，这周要写 | [NC-23] Transformer for one stop interpretable cell type annotation |
+| cell ann | cell2location | | 没写，这周要写 | [NBT-22] Cell2location maps fine-grained cell types in spatial transcriptomics |
+| cell ann | scSeudoMap | | 没写，这周要写 | [Genome Med-23] spSeudoMap: cell type mapping of spatial transcriptomics using unmatched single-cell RNA-seq data |
+| cell ann | TACCO | | 没写，这周要写 | [NBT-23] TACCO unifies annotation transfer and decomposition of cell identities for single-cell and spatial omics | 
+| gene imp | Tangram | | 写了也跑了效果没问题 | [NM-21] Deep learning and alignment of spatially resolved single-cell transcriptomes with Tangram | 
+| gene imp | gimVI | | 写了也跑了效果没问题 | [ICLR workshop-19] A joint model of unpaired data from scRNA-seq and spatial transcriptomics for imputing missing gene expression measurements |
+| gene imp | SpaGE | | 写了也跑了效果没问题 | [Nucleic Acids Research-20] SpaGE: Spatial Gene Enhancement using scRNA-seq |
+| gene imp | SpotDiff | | 写了也跑了效果没问题 | [AAAI-25] SpotDiff: Spatial Gene Expression Imputation Diffusion with Single-Cell RNA Sequencing Data Integration |
+| gene imp | stAI | | 写了也跑了但是效果没达到paper | [Nucleic Acids Research-25] |
+| gene imp | stDiff | | 写了也跑了但是效果没达到paper | [Briefings in Bioinformatics-24] |
+| cross-omics | BABEL | | Zhikang写了也跑了效果没问题 | [Proc Natl Acad Sci-21] BABEL enables cross-modality translation between multiomic profiles at single-cell resolution |
+| cross-omics | cTP-net | | Zhikang写了也跑了效果没问题 | [NC-20] Surface protein imputation from single cell transcriptomes by deep neural networks |
+| cross-omics | JAMIE | | Zhikang写了也跑了效果没问题 | [NMI-23] Joint variational autoencoders for multimodal imputation and embedding |
+| cross-omics | Polarbear | | Zhikang写了也跑了效果没问题 | [J Comput Biol-22] Multimodal Single-Cell Translation and Alignment with Semi-Supervised Learning |
+| cross-omics | sciPENN | | Zhikang写了也跑了效果没问题 | [NMI-22] A multi-use deep learning method for CITE-seq and single-cell RNA-seq data integration with cell surface protein prediction and imputation |
