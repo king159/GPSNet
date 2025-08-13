@@ -131,3 +131,30 @@ NIH/3T3 Cell Line seqFISH+
 | cross-omics | JAMIE | | Zhikang写了也跑了效果没问题 | [NMI-23] Joint variational autoencoders for multimodal imputation and embedding |
 | cross-omics | Polarbear | | Zhikang写了也跑了效果没问题 | [J Comput Biol-22] Multimodal Single-Cell Translation and Alignment with Semi-Supervised Learning |
 | cross-omics | sciPENN | | Zhikang写了也跑了效果没问题 | [NMI-22] A multi-use deep learning method for CITE-seq and single-cell RNA-seq data integration with cell surface protein prediction and imputation |
+
+
+## Spatial task: Gene spatial pattern cls
+
+## task definition
+
+multi-label classification
+
+- input: 
+    - spatial information (x,y) for each RNA molecule
+    - gene identity for each RNA molecule
+    - cell segmentation (each RNA molecule belongs to which cell)
+- output:
+    - for each gene in each cell, output its spatial pattern predictions
+    - spatial pattern: nuclear, membrane, nuclear edge, etc.
+
+### Datasets
+
+1. seqFISH+ 3T3 cells
+2. merFISH U2OS cells
+3. CosMx Lung cancer
+
+### dataloader 设计: 跟建模有关
+
+- 每个item. single cell level. 
+    - spatial coordinates and gene identities of all spots for one cell.
+    - 一次性预测该cell所有gene的spatial label?
