@@ -1,0 +1,56 @@
+experiment:
+  project: "spatial"
+  name: "dit_test"
+  output_dir: "workdir"
+  max_train_examples: 88884
+  save_every: 100000
+  eval_every: 3000
+  log_every: 50
+  log_grad_norm_every: 100_000
+  resume: false
+
+training:
+  enable_tf32: true
+  gradient_accumulation_steps: 1
+  seed: 42
+  mixed_precision: "bf16"
+  enable_wandb: true
+  use_ema: false
+  max_train_steps: 1_000_000
+  max_grad_norm: 1.0
+  null_prob: 0.1
+  loss_weight:
+    flow_match: 1.0
+    coord_recon: 1.0
+  # loss_type: "pairwise"
+  loss_type: "align"
+
+optimizer:
+  name: "adamw"
+  lr: 0.00001
+  weight_decay: 0.03
+  betas: [0.9, 0.9]
+
+lr_scheduler:
+  name: "customized"
+  warmup_steps: 5000
+
+model:
+  name: "transformer"
+  learn_sigma: false
+  channels: 4
+  gradient_checking: false
+  num_heads: 12
+  hidden_size: 768
+  depth: 12
+  gene_vocab_size: 483
+
+dataset:
+  name: "COSMX_Lung"
+  train_path:
+    - "/path/to/your/cosmx_lung_train.pkl"
+  val_path: 
+    - "/path/to/your/cosmx_lung_val.pkl"
+  cell_shape_max_size: 256
+  num_workers: 12
+  per_gpu_batch_size: 8
