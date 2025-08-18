@@ -1,5 +1,3 @@
-import torch
-import torch.nn as nn
 import torch.nn.functional as F
 
 from src.utils.train_utils import log_grad_norm
@@ -30,24 +28,12 @@ def train_one_step(
         A dictionary of logs for the training step.
     """
     # Unpack the batch
-    (
-        batch_gene,
-        batch_coordinate,
-        batch_cell_component,
-        batch_attention_mask,
-        targets,
-    ) = batch
+    batch_gene, batch_coord, batch_label, batch_attention_mask = batch
 
     with accelerator.accumulate([model]):
-        logits = model(
-            x=batch_gene,
-            coord=batch_coordinate,
-            cell_component=batch_cell_component,
-            attention_mask=batch_attention_mask,
-            mode="flow",
-        )
+        logits = model(rna_genes=batch_gene, rna_coords=batch_coord, attention_mask=batch_attention_mask)
         # Calculate loss
-        loss = F.binary_cross_entropy_with_logits(logits, targets)
+        loss = F.binary_cross_entropy_with_logits(logits, batch_label.float())
     loss_dict = {"loss": loss}
     # Prepare logs for tracking
     gen_logs = {}

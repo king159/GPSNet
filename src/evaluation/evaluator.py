@@ -1,10 +1,11 @@
 import torch
+import torch.nn as nn
+import torch.nn.functional as F
 from tqdm import tqdm
 
 
-def eval_spatial(
-    config, model, test_dataloader, accelerator, evaluator, logger, step
-) -> None:
+@torch.no_grad()
+def eval_spatial(config, model, test_dataloader, accelerator, evaluator, logger, step) -> None:
     """
     Evaluate the pattern prediction model on the test dataset.
 
@@ -20,18 +21,15 @@ def eval_spatial(
     model.eval()
     evaluator.reset()
 
-    for batch in tqdm(test_dataloader, desc="Evaluating"):
-        gene_ids, gt_coords, gt_patterns, attention_mask = batch
-        # Assuming model predicts patterns given gene_ids and gt_coords
-        with torch.no_grad():
-            pred_patterns = model(gene_ids, gt_coords, attention_mask)
+    for batch in tqdm(test_dataloader, desc="Evaluating", disable=not accelerator.is_main_process):
+        batch_gene, batch_coord, batch_label, batch_attention_mask = batch
 
-        # Evaluate each item in the batch
-        for i, mask in enumerate(attention_mask):
-            evaluator.update(
-                pred_patterns=pred_patterns[i, mask, :],
-                gt_patterns=gt_patterns[i, mask, :],
-            )
+        pred_patterns = model(rna_genes=batch_gene, rna_coords=batch_coord, attention_mask=batch_attention_mask)
+
+        evaluator.update(
+            pred_patterns=F.sigmoid(pred_patterns),
+            gt_patterns=batch_label,
+        )
 
     accelerator.wait_for_everyone()
     # Aggregate results from all distributed processes
@@ -49,11 +47,11 @@ def eval_spatial(
         for k, v in all_gpu_results.items():
             log_val = v.item() if torch.is_tensor(v) else v
             logger.info(f"{k}: {log_val:.4f}")
-            accelerator.log(f"eval/{k}", log_val, step=step)
+            accelerator.log({f"eval/{k}": log_val}, step=step)
     model.train()
 
 
-class PatternEvaluator:
+class SpatialEvaluator(nn.Module):
     """
     A class to evaluate multi-label pattern prediction using various metrics.
     """
@@ -70,20 +68,19 @@ class PatternEvaluator:
             metrics (list[str]): A list of metrics to compute.
             num_classes (int): The number of pattern classes.
         """
+        super(SpatialEvaluator, self).__init__()
         self.metrics = metrics
         self.num_pattern_classes = num_classes
         self.reset()
 
-    def _get_pattern_preds(
-        self, pred_patterns: torch.Tensor, threshold: float = 0.5
-    ) -> torch.Tensor:
+    def _get_pattern_preds(self, pred_patterns: torch.Tensor, threshold: float = 0.5) -> torch.Tensor:
         return (pred_patterns > threshold).int()
 
     def _update_pattern_stats(self, pred_labels: torch.Tensor, gt_labels: torch.Tensor):
-        self.tp += (pred_labels * gt_labels).sum(dim=0)
-        self.fp += (pred_labels * (1 - gt_labels)).sum(dim=0)
-        self.fn += ((1 - pred_labels) * gt_labels).sum(dim=0)
-        self.tn += ((1 - pred_labels) * (1 - gt_labels)).sum(dim=0)
+        self.tp += (pred_labels * gt_labels).flatten(0, 1).sum(0)
+        self.fp += (pred_labels * (1 - gt_labels)).flatten(0, 1).sum(0)
+        self.fn += ((1 - pred_labels) * gt_labels).flatten(0, 1).sum(0)
+        self.tn += ((1 - pred_labels) * (1 - gt_labels)).flatten(0, 1).sum(0)
 
     def compute_pattern_metrics(self, tp, fp, fn, tn):
         """Computes metrics from TP, FP, FN, TN."""
@@ -119,10 +116,10 @@ class PatternEvaluator:
         """
         Resets the evaluator's state, clearing accumulated results.
         """
-        self.tp = torch.zeros(self.num_pattern_classes)
-        self.fp = torch.zeros(self.num_pattern_classes)
-        self.fn = torch.zeros(self.num_pattern_classes)
-        self.tn = torch.zeros(self.num_pattern_classes)
+        self.tp = torch.zeros(self.num_pattern_classes).cuda()
+        self.fp = torch.zeros(self.num_pattern_classes).cuda()
+        self.fn = torch.zeros(self.num_pattern_classes).cuda()
+        self.tn = torch.zeros(self.num_pattern_classes).cuda()
 
     def update(self, pred_patterns, gt_patterns):
         """
@@ -132,12 +129,6 @@ class PatternEvaluator:
             pred_patterns: tensor of shape (N, C) - predicted pattern probabilities
             gt_patterns: tensor of shape (N, C) - ground truth pattern labels
         """
-        # Move tensors to the same device
-        device = pred_patterns.device
-        self.tp = self.tp.to(device)
-        self.fp = self.fp.to(device)
-        self.fn = self.fn.to(device)
-        self.tn = self.tn.to(device)
 
         pred_labels = self._get_pattern_preds(pred_patterns)
         self._update_pattern_stats(pred_labels, gt_patterns.int())

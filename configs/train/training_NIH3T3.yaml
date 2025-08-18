@@ -1,5 +1,5 @@
 experiment:
-  project: "spatial"
+  project: "GSPNet"
   name: "dit_test"
   output_dir: "workdir"
   max_train_examples: 88884

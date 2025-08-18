@@ -74,43 +74,25 @@ class GSPNetAttention(nn.Module):
         self.head_dim = self.hidden_size // self.num_heads
 
         if self.hidden_size % self.num_heads != 0:
-            raise ValueError(
-                f"hidden_size {self.hidden_size} must be divisible by num_heads {self.num_heads}"
-            )
+            raise ValueError(f"hidden_size {self.hidden_size} must be divisible by num_heads {self.num_heads}")
 
         self.attention_dropout = getattr(config, "attention_dropout", 0.0)
 
-        self.q_proj = nn.Linear(
-            self.hidden_size, self.num_heads * self.head_dim, bias=False
-        )
-        self.k_proj = nn.Linear(
-            self.hidden_size, self.num_heads * self.head_dim, bias=False
-        )
-        self.v_proj = nn.Linear(
-            self.hidden_size, self.num_heads * self.head_dim, bias=False
-        )
-        self.o_proj = nn.Linear(
-            self.num_heads * self.head_dim, self.hidden_size, bias=False
-        )
+        self.q_proj = nn.Linear(self.hidden_size, self.num_heads * self.head_dim, bias=False)
+        self.k_proj = nn.Linear(self.hidden_size, self.num_heads * self.head_dim, bias=False)
+        self.v_proj = nn.Linear(self.hidden_size, self.num_heads * self.head_dim, bias=False)
+        self.o_proj = nn.Linear(self.num_heads * self.head_dim, self.hidden_size, bias=False)
 
-    def forward(
-        self, hidden_states: torch.Tensor, attention_mask: Optional[torch.Tensor] = None
-    ) -> torch.Tensor:
+    def forward(self, hidden_states: torch.Tensor, attention_mask: Optional[torch.Tensor] = None) -> torch.Tensor:
         batch_size, seq_len, _ = hidden_states.size()
 
         query_states = self.q_proj(hidden_states)
         key_states = self.k_proj(hidden_states)
         value_states = self.v_proj(hidden_states)
 
-        query_states = query_states.view(
-            batch_size, seq_len, self.num_heads, self.head_dim
-        ).transpose(1, 2)
-        key_states = key_states.view(
-            batch_size, seq_len, self.num_heads, self.head_dim
-        ).transpose(1, 2)
-        value_states = value_states.view(
-            batch_size, seq_len, self.num_heads, self.head_dim
-        ).transpose(1, 2)
+        query_states = query_states.view(batch_size, seq_len, self.num_heads, self.head_dim).transpose(1, 2)
+        key_states = key_states.view(batch_size, seq_len, self.num_heads, self.head_dim).transpose(1, 2)
+        value_states = value_states.view(batch_size, seq_len, self.num_heads, self.head_dim).transpose(1, 2)
 
         # Prepare attention mask for F.scaled_dot_product_attention
         # F.sdpa expects mask to be True for positions that should attend
@@ -142,12 +124,115 @@ class GSPNetAttention(nn.Module):
         return attn_output
 
 
-#################################################################################
-#                                 Core GSPNet Model                                #
-#################################################################################
+class GSPNetCrossAttention(nn.Module):
+    """
+    Multi-head cross-attention module.
+    """
+
+    def __init__(self, config, layer_idx: int = 0):
+        super().__init__()
+        self.config = config
+        self.layer_idx = layer_idx
+        self.hidden_size = config.hidden_size
+        self.num_heads = config.num_heads
+        self.head_dim = self.hidden_size // self.num_heads
+
+        if self.hidden_size % self.num_heads != 0:
+            raise ValueError(f"hidden_size {self.hidden_size} must be divisible by num_heads {self.num_heads}")
+
+        self.attention_dropout = getattr(config, "attention_dropout", 0.0)
+
+        self.q_proj = nn.Linear(self.hidden_size, self.num_heads * self.head_dim, bias=False)
+        self.k_proj = nn.Linear(self.hidden_size, self.num_heads * self.head_dim, bias=False)
+        self.v_proj = nn.Linear(self.hidden_size, self.num_heads * self.head_dim, bias=False)
+        self.o_proj = nn.Linear(self.num_heads * self.head_dim, self.hidden_size, bias=False)
+
+    def forward(
+        self,
+        hidden_states: torch.Tensor,  # Query
+        encoder_hidden_states: torch.Tensor,  # Key, Value
+        attention_mask: Optional[torch.Tensor] = None,
+    ) -> torch.Tensor:
+        batch_size, seq_len, _ = hidden_states.size()
+        encoder_seq_len = encoder_hidden_states.size(1)
+
+        query_states = self.q_proj(hidden_states)
+        key_states = self.k_proj(encoder_hidden_states)
+        value_states = self.v_proj(encoder_hidden_states)
+
+        query_states = query_states.view(batch_size, seq_len, self.num_heads, self.head_dim).transpose(1, 2)
+        key_states = key_states.view(batch_size, encoder_seq_len, self.num_heads, self.head_dim).transpose(1, 2)
+        value_states = value_states.view(batch_size, encoder_seq_len, self.num_heads, self.head_dim).transpose(1, 2)
+
+        if attention_mask is not None:
+            attention_mask = attention_mask.bool()
+
+        attn_output = F.scaled_dot_product_attention(
+            query_states,
+            key_states,
+            value_states,
+            attn_mask=attention_mask,
+            dropout_p=self.attention_dropout if self.training else 0.0,
+            is_causal=False,
+        )
+
+        attn_output = attn_output.transpose(1, 2).contiguous()
+        attn_output = attn_output.reshape(batch_size, seq_len, self.hidden_size)
+        attn_output = self.o_proj(attn_output)
+
+        return attn_output
 
 
-class GSPNetTransformerBlock(nn.Module):
+class GSPNetDecoderLayer(nn.Module):
+    def __init__(self, config, layer_idx: int = 0):
+        super().__init__()
+        self.hidden_size = config.hidden_size
+
+        self.self_attn = GSPNetAttention(config=config, layer_idx=layer_idx)
+        self.cross_attn = GSPNetCrossAttention(config=config, layer_idx=layer_idx)
+        self.mlp = GSPNetMLP(config)
+
+        self.input_layernorm = GSPNetRMSNorm(config.hidden_size, eps=getattr(config, "rms_norm_eps", 1e-6))
+        self.post_attention_layernorm = GSPNetRMSNorm(config.hidden_size, eps=getattr(config, "rms_norm_eps", 1e-6))
+        self.post_cross_attention_layernorm = GSPNetRMSNorm(
+            config.hidden_size, eps=getattr(config, "rms_norm_eps", 1e-6)
+        )
+        self.pre_feedforward_layernorm = GSPNetRMSNorm(config.hidden_size, eps=getattr(config, "rms_norm_eps", 1e-6))
+        self.post_feedforward_layernorm = GSPNetRMSNorm(config.hidden_size, eps=getattr(config, "rms_norm_eps", 1e-6))
+
+    def forward(
+        self,
+        hidden_states,
+        encoder_hidden_states,
+        attention_mask=None,
+        cross_attention_mask=None,
+    ):
+        # Self Attention Part
+        residual = hidden_states
+        hidden_states_norm = self.input_layernorm(hidden_states)
+        attn_output = self.self_attn(hidden_states_norm, attention_mask=attention_mask)
+        hidden_states = residual + self.post_attention_layernorm(attn_output)
+
+        # Cross Attention Part
+        residual = hidden_states
+        hidden_states_norm = self.post_cross_attention_layernorm(hidden_states)
+        attn_output = self.cross_attn(
+            hidden_states_norm,
+            encoder_hidden_states,
+            attention_mask=cross_attention_mask,
+        )
+        hidden_states = residual + attn_output
+
+        # MLP Part
+        residual = hidden_states
+        hidden_states_norm = self.pre_feedforward_layernorm(hidden_states)
+        mlp_output = self.mlp(hidden_states_norm)
+        hidden_states = residual + self.post_feedforward_layernorm(mlp_output)
+
+        return hidden_states
+
+
+class GSPNetEncoderBlock(nn.Module):
     """
     A GSPNet block following Gemma2DecoderLayer pattern with pre/post layer norms.
     """
@@ -162,18 +247,10 @@ class GSPNetTransformerBlock(nn.Module):
         self.mlp = GSPNetMLP(config)
 
         # Gemma2-style layer norms
-        self.input_layernorm = GSPNetRMSNorm(
-            config.hidden_size, eps=getattr(config, "rms_norm_eps", 1e-6)
-        )
-        self.post_attention_layernorm = GSPNetRMSNorm(
-            config.hidden_size, eps=getattr(config, "rms_norm_eps", 1e-6)
-        )
-        self.pre_feedforward_layernorm = GSPNetRMSNorm(
-            config.hidden_size, eps=getattr(config, "rms_norm_eps", 1e-6)
-        )
-        self.post_feedforward_layernorm = GSPNetRMSNorm(
-            config.hidden_size, eps=getattr(config, "rms_norm_eps", 1e-6)
-        )
+        self.input_layernorm = GSPNetRMSNorm(config.hidden_size, eps=getattr(config, "rms_norm_eps", 1e-6))
+        self.post_attention_layernorm = GSPNetRMSNorm(config.hidden_size, eps=getattr(config, "rms_norm_eps", 1e-6))
+        self.pre_feedforward_layernorm = GSPNetRMSNorm(config.hidden_size, eps=getattr(config, "rms_norm_eps", 1e-6))
+        self.post_feedforward_layernorm = GSPNetRMSNorm(config.hidden_size, eps=getattr(config, "rms_norm_eps", 1e-6))
 
         # ConGSPNetioning modulation
         self.adaLN_modulation = nn.Sequential(
@@ -181,9 +258,7 @@ class GSPNetTransformerBlock(nn.Module):
         )
 
     def forward(self, x, attention_mask=None):
-        return torch.utils.checkpoint.checkpoint(
-            self._forward, x, attention_mask, use_reentrant=False
-        )
+        return torch.utils.checkpoint.checkpoint(self._forward, x, attention_mask, use_reentrant=False)
 
     def _forward(self, x, attention_mask=None):
         # Get modulation parameters
@@ -225,12 +300,8 @@ class GSPNetFinalLayer(nn.Module):
     def __init__(self, hidden_size, patch_size, out_channels):
         super().__init__()
         self.norm_final = nn.LayerNorm(hidden_size, elementwise_affine=False, eps=1e-6)
-        self.linear = nn.Linear(
-            hidden_size, patch_size * patch_size * out_channels, bias=True
-        )
-        self.adaLN_modulation = nn.Sequential(
-            nn.SiLU(), nn.Linear(hidden_size, 2 * hidden_size, bias=True)
-        )
+        self.linear = nn.Linear(hidden_size, patch_size * patch_size * out_channels, bias=True)
+        self.adaLN_modulation = nn.Sequential(nn.SiLU(), nn.Linear(hidden_size, 2 * hidden_size, bias=True))
 
     def forward(self, x, c):
         shift, scale = self.adaLN_modulation(c).chunk(2, dim=1)
@@ -250,28 +321,31 @@ class GSPNet(nn.Module):
         super().__init__()
         self.learn_sigma = config.learn_sigma
         self.in_channels = config.channels
-        self.out_channels = (
-            self.in_channels * 2 if self.learn_sigma else self.in_channels
-        )
+        self.out_channels = self.in_channels * 2 if self.learn_sigma else self.in_channels
         self.num_heads = config.num_heads
         self.hidden_size = config.hidden_size
         self.depth = config.depth
+        self.decoder_depth = getattr(config, "decoder_depth", 2)
         self.mlp_ratio = getattr(config, "mlp_ratio", 4.0)
+        self.gene_vocab_size = config.gene_vocab_size
+        self.num_labels = config.num_labels
 
-        self.blocks = nn.ModuleList(
-            [GSPNetTransformerBlock(config, layer_idx=i) for i in range(self.depth)]
+        self.encoder_blocks = nn.ModuleList([GSPNetEncoderBlock(config, layer_idx=i) for i in range(self.depth)])
+        self.decoder_blocks = nn.ModuleList(
+            [GSPNetDecoderLayer(config, layer_idx=i) for i in range(self.decoder_depth)]
         )
-        self.final_layer = GSPNetFinalLayer(self.hidden_size, 1, self.out_channels)
 
-        # FIXME:add it back
-        # self.initialize_weights()
+        self.rna_coordinate_encoder = nn.Sequential(
+            nn.Linear(2, self.hidden_size // 2), nn.ReLU(), nn.Linear(self.hidden_size // 2, self.hidden_size)
+        )
+        # +1 for padding
+        self.rna_gene_encoder = nn.Embedding(self.gene_vocab_size + 1, self.hidden_size)
+        self.gene_queries = nn.Embedding(self.gene_vocab_size, self.hidden_size)
 
-        ######### Spatial-Transcriptome related
-        self.gene_embedder = nn.Embedding(config.gene_vocab_size + 1, self.hidden_size)
-        self.gene_multilabel_decoder = nn.Sequential(
-            nn.Linear(self.hidden_size, 2* self.hidden_size),
+        self.classification_head = nn.Sequential(
+            nn.Linear(self.hidden_size, 2 * self.hidden_size),
             nn.GELU(approximate="tanh"),
-            nn.Linear(2 * self.hidden_size, config._size + 1),
+            nn.Linear(2 * self.hidden_size, self.num_labels),
         )
 
     def initialize_weights(self):
@@ -284,51 +358,55 @@ class GSPNet(nn.Module):
 
         self.apply(_basic_init)
 
-        # Initialize timestep embedding MLP:
-        nn.init.normal_(self.t_embedder.mlp[0].weight, std=0.02)
-        nn.init.normal_(self.t_embedder.mlp[2].weight, std=0.02)
-
-        # Zero-out adaLN modulation layers in GSPNet blocks:
-        for block in self.blocks:
-            nn.init.constant_(block.adaLN_modulation[-1].weight, 0)
-            nn.init.constant_(block.adaLN_modulation[-1].bias, 0)
-
-        # Zero-out output layers:
-        nn.init.constant_(self.final_layer.adaLN_modulation[-1].weight, 0)
-        nn.init.constant_(self.final_layer.adaLN_modulation[-1].bias, 0)
-        nn.init.constant_(self.final_layer.linear.weight, 0)
-        nn.init.constant_(self.final_layer.linear.bias, 0)
-
     def forward(
         self,
-        x,
-        cell_component=None,
-        attention_mask=None,
+        rna_coords,
+        rna_genes,
+        attention_mask,
     ):
         """
         Forward pass of GSPNet.
-        x: (N, C, H, W) tensor of spatial inputs (images or latent representations of images)
-        t: (N,) tensor of diffusion timesteps
+        rna_coords: (B, L, 2) tensor of RNA spots
+        rna_gene: (B, L, 1) tensor of gene type IDs
+        attention_mask: (B, L) tensor of attention masks
         """
-        mask_embedding = self.cell_component_encoder(cell_component)  # (N, L, D)
-        x = torch.cat([mask_embedding, x], dim=1)  # (N, C + L, H, W)
+        # 1. RNA Spot Encoder
+        # (B, L, D)
+        rna_embeddings = self.rna_coordinate_encoder(rna_coords) + self.rna_gene_encoder(rna_genes)
 
-        full_attention_mask = None
-        if attention_mask is not None:
-            # The first mask_embedding.shape[1] tokens are not part of the sequence that can be padded
-            # so we create a mask for them that is all True
-            mask_padding = torch.ones(
-                attention_mask.shape[0],
-                mask_embedding.shape[1],
-                device=attention_mask.device,
-                dtype=attention_mask.dtype,
+        encoder_attention_mask = attention_mask
+
+        encoder_output = rna_embeddings
+        for block in self.encoder_blocks:
+            encoder_output = block(encoder_output, attention_mask=encoder_attention_mask)  # (B, L, D)
+
+        # 2. Gene-specific token
+        batch_size = rna_embeddings.shape[0]
+        # (B, N, D)
+        gene_query_embeddings = self.gene_queries.weight.unsqueeze(0).expand(batch_size, -1, -1)
+
+        # Create cross-attention mask
+        # query i (gene type i) can only attend to rna spots of type i
+        gene_query_indices = (
+            torch.arange(self.gene_vocab_size, device=rna_embeddings.device).unsqueeze(0).unsqueeze(2)
+        )  # (1, N, 1)
+        cross_attention_mask = gene_query_indices == rna_genes.unsqueeze(1)
+        cross_attention_mask = cross_attention_mask.unsqueeze(1)  # (B, 1, N, L) for multi-head attention
+        # we block those genes in gene_query that are not in this batch
+        gene_attention_mask = cross_attention_mask.sum(dim=-1) > 0
+
+        # 3. Decoder with cross-attention
+        # (B, N, D)
+        decoder_output = gene_query_embeddings
+        for block in self.decoder_blocks:
+            decoder_output = block(
+                decoder_output,
+                encoder_hidden_states=encoder_output,
+                attention_mask=gene_attention_mask,
+                cross_attention_mask=cross_attention_mask,
             )
-            # concatenate with the gene padding mask
-            full_attention_mask = torch.cat([mask_padding, attention_mask], dim=1)
 
-        for block in self.blocks:
-            x = block(x, full_attention_mask)  # (N, C + L, D)
-        x = self.final_layer(x)  # (N, C + L, D)
-        # remove the mask embedding
-        x = x[:, mask_embedding.shape[1] :, :]  # (N, C, D)
-        return x
+        # 3. Classification
+        logits = self.classification_head(decoder_output)  # (B, N, M)
+
+        return logits

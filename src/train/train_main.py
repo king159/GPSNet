@@ -86,6 +86,7 @@ def main():
 
     optimizer = get_optimizer(model.parameters(), **config.optimizer)
     lr_scheduler = get_lr_scheduler(optimizer, **config.lr_scheduler)
+    evaluator = SpatialEvaluator(num_classes=config.dataset.num_classes)
 
     model, model_ema, optimizer, train_dataloader, test_dataloader = accelerator.prepare(
         model,
@@ -94,9 +95,9 @@ def main():
         train_dataloader,
         test_dataloader,
     )
+    evaluator = evaluator.to(accelerator.device)
     if config.training.use_ema:
         model_ema.to(accelerator.device)
-    evaluator = SpatialEvaluator()
 
     total_batch_size_without_accum = config.dataset.per_gpu_batch_size * accelerator.num_processes
     num_batches = math.ceil(config.experiment.max_train_examples / total_batch_size_without_accum)

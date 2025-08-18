@@ -1,8 +1,13 @@
+import functools
+
+import numpy as np
 import pandas as pd
+import pyarrow as pa
+import pyarrow.dataset as ds
+import pyarrow.parquet as pq
 import torch
 from torch.nn.utils.rnn import pad_sequence
 from torch.utils.data import DataLoader, Dataset
-
 
 
 def get_dataloader(config, is_train: bool = True, **kwargs) -> DataLoader:
@@ -14,56 +19,53 @@ def get_dataloader(config, is_train: bool = True, **kwargs) -> DataLoader:
     Returns:
         Dataset: An instance of the specified dataset class.
     """
+    if is_train:
+        config.data_path = config.train_path
+    else:
+        config.data_path = config.val_path
 
     if config.name == "NIH3T3":
-        if is_train:
-            config.data_path = config.train_path
-        else:
-            config.data_path = config.val_path
         dataset = NIH3T3Dataset(config)
-        num_workers = config.num_workers
-        batch_size = config.per_gpu_batch_size
-        dataloader = DataLoader(
-            dataset,
-            batch_size=batch_size,
-            shuffle=False,
-            drop_last=True,
-            num_workers=num_workers,
-            pin_memory=True,
-            persistent_workers=True,
-            collate_fn=dataset.collate_fn,
-        )
-        return dataloader
+    elif config.name == "COSMX_Lung":
+        dataset = CosMxLungDataset(config)
+    elif config.name == "U2OS":
+        dataset = U2OSDataset(config)
     else:
         raise NotImplementedError(config)
+
+    num_workers = config.num_workers
+    batch_size = config.per_gpu_batch_size
+    dataloader = DataLoader(
+        dataset,
+        batch_size=batch_size,
+        shuffle=False,
+        drop_last=True,
+        num_workers=num_workers,
+        pin_memory=True,
+        persistent_workers=True,
+        collate_fn=getattr(dataset, "collate_fn", None),
+    )
+    return dataloader
 
 
 def collate_spatial_data(
     batch: list[tuple[torch.Tensor, ...]],
     gene_id_pad_value: int = 483,
     position_pad_value: float = -1.0,
+    num_multi_labes: int = 3,
 ) -> tuple[torch.Tensor, ...]:
     """
     `483` as the padding value for gene IDs and `-1.0` for both x and y coordinates.
     Args:
-        batch: A list of tuples, where each tuple contains (gene_ids_tensor, coordinates_tensor, cell_mask).
-
-    Returns:
-        A tuple containing:
-        - padded_gene_ids (torch.Tensor): Padded gene IDs (batch_size, max_len).
-        - padded_coordinates (torch.Tensor): Padded coordinates (batch_size, max_len, 2).
-        - cell_components (torch.Tensor): Stacked cell components (batch_size, cell_H, cell_W).
-        - padding_mask (torch.Tensor): Boolean mask for padded elements (batch_size, max_len).
+        batch: A list of tuples, where each tuple contains (gene, coord, cell_index, label).
     """
     # Separate gene_ids and coordinates
     gene_ids_list = [item[0] for item in batch]
     coordinates_list = [item[1] for item in batch]
-    cell_component_list = [item[2] for item in batch]
+    label_list = [item[2] for item in batch]
 
     # Pad gene_ids sequences
-    padded_gene_ids = pad_sequence(
-        gene_ids_list, batch_first=True, padding_value=gene_id_pad_value
-    )
+    padded_gene_ids = pad_sequence(gene_ids_list, batch_first=True, padding_value=gene_id_pad_value)
 
     # Create padding mask
     padding_mask = padded_gene_ids != gene_id_pad_value
@@ -71,19 +73,13 @@ def collate_spatial_data(
     # Pad coordinates sequences
     max_len = padded_gene_ids.shape[1]
     batch_size = len(batch)
-    padded_coordinates = torch.full(
-        (batch_size, max_len, 2), position_pad_value, dtype=torch.float
-    )
+    padded_coordinates = torch.full((batch_size, max_len, 2), position_pad_value, dtype=torch.float)
 
     for i, pos_tensor in enumerate(coordinates_list):
         seq_len = pos_tensor.shape[0]
         padded_coordinates[i, :seq_len, :] = pos_tensor
-    cell_components = (
-        torch.stack(cell_component_list, dim=0)
-        if cell_component_list[0] is not None
-        else None
-    )
-    return padded_gene_ids, padded_coordinates, cell_components, padding_mask
+
+    return padded_gene_ids, padded_coordinates, torch.stack(label_list), padding_mask
 
 
 class NIH3T3Dataset(Dataset):
@@ -118,52 +114,16 @@ class NIH3T3Dataset(Dataset):
         coords = torch.tensor(cell_df[["x", "y"]].values, dtype=torch.float)
 
         # Get gene IDs
-        gene_ids = torch.tensor(
-            [self.gene_to_idx[gene] for gene in cell_df["gene"]], dtype=torch.long
-        )
+        gene_ids = torch.tensor([self.gene_to_idx[gene] for gene in cell_df["gene"]], dtype=torch.long)
 
         # Get pattern labels
         patterns = torch.tensor(cell_df[self.pattern_columns].values, dtype=torch.float)
 
         return gene_ids, coords, patterns
 
-    def collate_fn(self, batch):
-        gene_ids_list = [item[0] for item in batch]
-        coordinates_list = [item[1] for item in batch]
-        patterns_list = [item[2] for item in batch]
-
-        # Pad gene_ids sequences
-        gene_id_pad_value = len(self.gene_to_idx)
-        padded_gene_ids = pad_sequence(
-            gene_ids_list, batch_first=True, padding_value=gene_id_pad_value
-        )
-
-        # Create padding mask
-        padding_mask = padded_gene_ids != gene_id_pad_value
-
-        # Pad coordinates and patterns sequences
-        max_len = padded_gene_ids.shape[1]
-        batch_size = len(batch)
-        position_pad_value = -1.0
-        padded_coordinates = torch.full(
-            (batch_size, max_len, 2), position_pad_value, dtype=torch.float
-        )
-        padded_patterns = torch.full(
-            (batch_size, max_len, len(self.pattern_columns)), 0.0, dtype=torch.float
-        )
-
-        for i, (pos_tensor, pat_tensor) in enumerate(
-            zip(coordinates_list, patterns_list)
-        ):
-            seq_len = pos_tensor.shape[0]
-            padded_coordinates[i, :seq_len, :] = pos_tensor
-            padded_patterns[i, :seq_len, :] = pat_tensor
-
-        return padded_gene_ids, padded_coordinates, padded_patterns, padding_mask
-
 
 class U2OSDataset(Dataset):
-    def __init__(self):
+    def __init__(self, config):
         super().__init__()
 
     def __getitem__(self, index):
@@ -171,8 +131,49 @@ class U2OSDataset(Dataset):
 
 
 class CosMxLungDataset(Dataset):
-    def __init__(self):
-        super().__init__()
+    def __init__(self, config):
+        self.config = config
+        self.data_path = config.data_path
+        if len(self.data_path) == 1:
+            self.table: pa.Table = pq.read_table(self.data_path[0], memory_map=True)
+        else:
+            self.dataset = ds.dataset(self.data_path, format="parquet")
+            self.table = self.dataset.to_table()
 
-    def __getitem__(self, index):
-        return super().__getitem__(index)
+        self.genes = pd.read_pickle(config.meta_path)["genes"]
+        self.gene_to_idx = {gene: i for i, gene in enumerate(self.genes)}
+
+        self.gene_id_pad_value: int = len(self.genes)
+        self.position_pad_value: float = -1.0
+        self.multi_labels: list = ["Nuclear", "Membrane", "Cytoplasmic"]
+
+        self.collate_fn = functools.partial(
+            collate_spatial_data,
+            gene_id_pad_value=self.gene_id_pad_value,
+            position_pad_value=self.position_pad_value,
+            num_multi_labes=len(self.multi_labels),
+        )
+
+    def __len__(self):
+        return self.table.num_rows
+
+    def __getitem__(self, idx) -> tuple[torch.Tensor, ...]:
+        row_slice = self.table.slice(idx, 1)
+
+        # build (n,2) coordinates
+        x_coords = row_slice["x_global_px"][0].as_py()
+        y_coords = row_slice["y_global_px"][0].as_py()
+        coords = torch.tensor(np.stack([x_coords, y_coords], axis=1), dtype=torch.float)
+
+        # get gene ids
+        genes = row_slice["gene"][0].as_py()
+        gene_ids = torch.tensor([self.gene_to_idx[g] for g in genes], dtype=torch.long)
+
+        # collect multi‐labels
+        labels = (
+            torch.tensor(row_slice["multi_label"][0].as_py(), dtype=torch.long)
+            .reshape(len(self.genes), len(self.multi_labels))
+            .contiguous()
+        )
+
+        return gene_ids, coords, labels

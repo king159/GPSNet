@@ -25,7 +25,7 @@ class _ColorfulFormatter(logging.Formatter):
 @functools.lru_cache()
 def setup_logger(
     name="TiTok",
-    log_level: str = None,
+    log_level: str | None = None,
     color=True,
     use_accelerate=True,
     output_file=None,

@@ -1,10 +1,10 @@
 experiment:
-  project: "spatial"
-  name: "dit_test"
+  project: "GSPNet"
+  name: "cosmx_lung"
   output_dir: "workdir"
   max_train_examples: 88884
   save_every: 100000
-  eval_every: 3000
+  eval_every: 1
   log_every: 50
   log_grad_norm_every: 100_000
   resume: false
@@ -18,12 +18,6 @@ training:
   use_ema: false
   max_train_steps: 1_000_000
   max_grad_norm: 1.0
-  null_prob: 0.1
-  loss_weight:
-    flow_match: 1.0
-    coord_recon: 1.0
-  # loss_type: "pairwise"
-  loss_type: "align"
 
 optimizer:
   name: "adamw"
@@ -43,14 +37,19 @@ model:
   num_heads: 12
   hidden_size: 768
   depth: 12
-  gene_vocab_size: 483
+  num_labels: 3
+  decoder_depth: 6
+  gene_vocab_size: 980
+
 
 dataset:
   name: "COSMX_Lung"
   train_path:
-    - "/path/to/your/cosmx_lung_train.pkl"
-  val_path: 
-    - "/path/to/your/cosmx_lung_val.pkl"
-  cell_shape_max_size: 256
-  num_workers: 12
-  per_gpu_batch_size: 8
+    - "/research/d7/gds/jhwang24/data/kongzhuan2/CosMx_Lung5_Rep1/spot_dataframe.parquet"
+  val_path:
+    - "/research/d7/gds/jhwang24/data/kongzhuan2/CosMx_Lung5_Rep1/spot_dataframe.parquet"
+  num_workers: 8
+  per_gpu_batch_size: 64
+  max_length: 1024
+  meta_path: "/research/d7/gds/jhwang24/data/kongzhuan2/CosMx_Lung5_Rep1/metadata.pkl"
+  num_classes: 3
