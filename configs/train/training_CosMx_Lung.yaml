@@ -2,7 +2,7 @@ experiment:
   project: "GSPNet"
   name: "cosmx_lung"
   output_dir: "workdir"
-  max_train_examples: 88884
+  max_train_examples: 100_149
   save_every: 100000
   eval_every: 1
   log_every: 50
@@ -31,25 +31,22 @@ lr_scheduler:
 
 model:
   name: "transformer"
-  learn_sigma: false
-  channels: 4
   gradient_checking: false
   num_heads: 12
   hidden_size: 768
   depth: 12
-  num_labels: 3
   decoder_depth: 6
   gene_vocab_size: 980
 
 
 dataset:
-  name: "COSMX_Lung"
+  name: "CosMx_Lung"
   train_path:
     - "/research/d7/gds/jhwang24/data/kongzhuan2/CosMx_Lung5_Rep1/spot_dataframe.parquet"
   val_path:
     - "/research/d7/gds/jhwang24/data/kongzhuan2/CosMx_Lung5_Rep1/spot_dataframe.parquet"
   num_workers: 8
   per_gpu_batch_size: 64
-  max_length: 1024
+  val_per_gpu_batch_size: 128
   meta_path: "/research/d7/gds/jhwang24/data/kongzhuan2/CosMx_Lung5_Rep1/metadata.pkl"
-  num_classes: 3
+  num_labels: 3

@@ -34,12 +34,6 @@ multi-label classification
 2. merFISH U2OS cells
 3. CosMx Lung cancer
 
-### dataloader 设计: 跟建模有关
-
-- 每个item. single cell level. 
-    - spatial coordinates and gene identities of all spots for one cell.
-    - 一次性预测该cell所有gene的spatial label?
-
 ## Environment Setup
 
 ``` bash
@@ -56,6 +50,8 @@ pip install scikit-learn
 pip install ruff
 pip install ipywidgets
 pip install pandas
+pip install termcolor
+pip install iopath
 ```
 
 ## Train

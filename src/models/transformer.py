@@ -297,9 +297,6 @@ class GSPNet(nn.Module):
         config,
     ):
         super().__init__()
-        self.learn_sigma = config.learn_sigma
-        self.in_channels = config.channels
-        self.out_channels = self.in_channels * 2 if self.learn_sigma else self.in_channels
         self.num_heads = config.num_heads
         self.hidden_size = config.hidden_size
         self.depth = config.depth
@@ -341,18 +338,41 @@ class GSPNet(nn.Module):
         rna_coords,
         rna_genes,
         attention_mask,
+        knn_indices=None,
     ):
         """
         Forward pass of GSPNet.
         rna_coords: (B, L, 2) tensor of RNA spots
         rna_gene: (B, L, 1) tensor of gene type IDs
         attention_mask: (B, L) tensor of attention masks
+        knn_indices: (B, L, k) tensor of k-NN indices
         """
         # 1. RNA Spot Encoder
         # (B, L, D)
         rna_embeddings = self.rna_coordinate_encoder(rna_coords) + self.rna_gene_encoder(rna_genes)
 
-        encoder_attention_mask = attention_mask
+        # Create sparse attention mask from k-NN indices
+        if knn_indices is not None:
+            batch_size, seq_len, k = knn_indices.shape
+            sparse_attention_mask = torch.zeros(
+                (batch_size, seq_len, seq_len), device=rna_embeddings.device, dtype=torch.bool
+            )
+            # Create indices for the sparse mask
+            batch_indices = (
+                torch.arange(batch_size, device=rna_embeddings.device).view(-1, 1, 1).expand(-1, seq_len, k)
+            )
+            src_indices = torch.arange(seq_len, device=rna_embeddings.device).view(1, -1, 1).expand(batch_size, -1, k)
+            # Mask out invalid indices (-1)
+            valid_mask = knn_indices != -1
+            valid_batch_indices = batch_indices[valid_mask]
+            valid_src_indices = src_indices[valid_mask]
+            valid_knn_indices = knn_indices[valid_mask]
+            # Use the valid knn_indices to set the allowed attention connections
+            sparse_attention_mask[valid_batch_indices, valid_src_indices, valid_knn_indices] = True
+            # Combine with the original padding mask
+            encoder_attention_mask = sparse_attention_mask & attention_mask.unsqueeze(1)
+        else:
+            encoder_attention_mask = attention_mask
 
         encoder_output = rna_embeddings
         for block in self.encoder_blocks:

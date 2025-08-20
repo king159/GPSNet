@@ -53,7 +53,7 @@ def main():
         split_batches=False,
     )
     logger = setup_logger(
-        name="Spatial",
+        name="GSP",
         log_level="INFO",
         output_file=f"{output_dir}/log{accelerator.process_index}.txt",
     )
@@ -78,16 +78,17 @@ def main():
     train_dataloader = get_dataloader(config.dataset, is_train=True)
 
     test_dataloader = get_dataloader(config.dataset, is_train=False)
-
     model = get_model(config.model)
-    logger.info(f"Total parameters: {sum(p.numel() for p in model.parameters())}")
+    logger.info(
+        f"Total parameters: {sum(p.numel() for p in model.parameters()) / 1_000_000:.1f}M ({sum(p.numel() for p in model.parameters()):,} params)"
+    )
     model_ema = get_model(config.model)
     model_ema.eval()
 
     optimizer = get_optimizer(model.parameters(), **config.optimizer)
     lr_scheduler = get_lr_scheduler(optimizer, **config.lr_scheduler)
-    evaluator = SpatialEvaluator(num_classes=config.dataset.num_classes)
-
+    evaluator = SpatialEvaluator(num_labels=config.dataset.num_labels)
+    evaluator.to(accelerator.device)
     model, model_ema, optimizer, train_dataloader, test_dataloader = accelerator.prepare(
         model,
         model_ema,

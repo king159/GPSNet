@@ -1,3 +1,5 @@
+import gc
+
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
@@ -20,6 +22,8 @@ def eval_spatial(config, model, test_dataloader, accelerator, evaluator, logger,
     """
     model.eval()
     evaluator.reset()
+    torch.cuda.empty_cache()
+    gc.collect()
 
     for batch in tqdm(test_dataloader, desc="Evaluating", disable=not accelerator.is_main_process):
         batch_gene, batch_coord, batch_label, batch_attention_mask = batch
@@ -32,22 +36,22 @@ def eval_spatial(config, model, test_dataloader, accelerator, evaluator, logger,
         )
 
     accelerator.wait_for_everyone()
-    # Aggregate results from all distributed processes
-    all_gpu_results = {}
+
     # For pattern metrics, we need to aggregate TP, FP, FN, TN
     tp = accelerator.reduce(evaluator.tp, reduction="sum")
     fp = accelerator.reduce(evaluator.fp, reduction="sum")
     fn = accelerator.reduce(evaluator.fn, reduction="sum")
     tn = accelerator.reduce(evaluator.tn, reduction="sum")
-    if accelerator.is_main_process:
-        all_gpu_results.update(evaluator.compute_pattern_metrics(tp, fp, fn, tn))
 
     if accelerator.is_main_process:
-        logger.info("Evaluation results:")
+        all_gpu_results = evaluator.compute_pattern_metrics(tp, fp, fn, tn)
         for k, v in all_gpu_results.items():
             log_val = v.item() if torch.is_tensor(v) else v
-            logger.info(f"{k}: {log_val:.4f}")
             accelerator.log({f"eval/{k}": log_val}, step=step)
+        logger.info(evaluator.print_result(all_gpu_results, step=step))
+
+    torch.cuda.empty_cache()
+    gc.collect()
     model.train()
 
 
@@ -59,24 +63,26 @@ class SpatialEvaluator(nn.Module):
     def __init__(
         self,
         metrics: list[str] = ["f1", "precision", "recall", "accuracy", "hamming"],
-        num_classes=5,
+        num_labels=5,
     ):
         """
         Initializes the evaluator.
 
         Args:
             metrics (list[str]): A list of metrics to compute.
-            num_classes (int): The number of pattern classes.
+            num_labels (int): The number of pattern classes.
         """
         super(SpatialEvaluator, self).__init__()
         self.metrics = metrics
-        self.num_pattern_classes = num_classes
-        self.reset()
+        self.tp = nn.Parameter(torch.zeros(num_labels), requires_grad=False)
+        self.fp = nn.Parameter(torch.zeros(num_labels), requires_grad=False)
+        self.fn = nn.Parameter(torch.zeros(num_labels), requires_grad=False)
+        self.tn = nn.Parameter(torch.zeros(num_labels), requires_grad=False)
 
     def _get_pattern_preds(self, pred_patterns: torch.Tensor, threshold: float = 0.5) -> torch.Tensor:
         return (pred_patterns > threshold).int()
 
-    def _update_pattern_stats(self, pred_labels: torch.Tensor, gt_labels: torch.Tensor):
+    def _update_pattern_stats(self, pred_labels: torch.Tensor, gt_labels: torch.Tensor) -> None:
         self.tp += (pred_labels * gt_labels).flatten(0, 1).sum(0)
         self.fp += (pred_labels * (1 - gt_labels)).flatten(0, 1).sum(0)
         self.fn += ((1 - pred_labels) * gt_labels).flatten(0, 1).sum(0)
@@ -112,14 +118,22 @@ class SpatialEvaluator(nn.Module):
 
         return results
 
+    def print_result(self, x: dict[str, float], step: int) -> str:
+        for k, v in x.items():
+            x[k] = v.item() if torch.is_tensor(v) else v
+        result_lines = [f"Evaluation at step {step}:"]
+        for k, v in x.items():
+            result_lines.append(f"{k}: {v}")
+        return "\n".join(result_lines)
+
     def reset(self):
         """
         Resets the evaluator's state, clearing accumulated results.
         """
-        self.tp = torch.zeros(self.num_pattern_classes).to(self.device)
-        self.fp = torch.zeros(self.num_pattern_classes).to(self.device)
-        self.fn = torch.zeros(self.num_pattern_classes).to(self.device)
-        self.tn = torch.zeros(self.num_pattern_classes).to(self.device)
+        self.tp.zero_()
+        self.fp.zero_()
+        self.fn.zero_()
+        self.tn.zero_()
 
     def update(self, pred_patterns, gt_patterns):
         """

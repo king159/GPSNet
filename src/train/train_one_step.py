@@ -11,7 +11,7 @@ def train_one_step(
     lr_scheduler,
     accelerator,
     global_step: int,
-):
+) -> dict[str, float]:
     """
     Performs a single training step for the flow-matching model.
 
@@ -28,14 +28,19 @@ def train_one_step(
         A dictionary of logs for the training step.
     """
     # Unpack the batch
-    batch_gene, batch_coord, batch_label, batch_attention_mask = batch
+    batch_genes, batch_coords, batch_labels, batch_attention_masks, batch_knn_indices = batch
 
     with accelerator.accumulate([model]):
-        logits = model(rna_genes=batch_gene, rna_coords=batch_coord, attention_mask=batch_attention_mask)
+        logits = model(
+            rna_genes=batch_genes,
+            rna_coords=batch_coords,
+            attention_mask=batch_attention_masks,
+            knn_indices=batch_knn_indices,
+        )
         # Calculate loss
-        loss = F.binary_cross_entropy_with_logits(logits, batch_label.float())
-    loss_dict = {"loss": loss}
+        loss = F.binary_cross_entropy_with_logits(logits, batch_labels.float())
     # Prepare logs for tracking
+    loss_dict = {"loss": loss}
     gen_logs = {}
     for k, v in loss_dict.items():
         gen_logs["train/" + k] = accelerator.gather(v).mean().item()

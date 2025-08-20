@@ -55,3 +55,5 @@ dataset:
     - "/research/d7/gds/jhwang24/spatial/subset.parquet"
   num_workers: 12
   per_gpu_batch_size: 8
+  num_labels: 4
+  val_per_gpu_batch_size: 8

@@ -3,9 +3,13 @@ import logging
 import sys
 
 from accelerate.logging import MultiProcessAdapter
+from iopath.common.file_io import PathManager as PathManagerClass
+from termcolor import colored
 
 
-__all__ = ["setup_logger"]
+__all__ = ["setup_logger", "PathManager"]
+
+PathManager = PathManagerClass()
 
 
 class _ColorfulFormatter(logging.Formatter):
@@ -19,17 +23,17 @@ class _ColorfulFormatter(logging.Formatter):
     def formatMessage(self, record):
         record.name = record.name.replace(self._root_name, self._abbrev_name)
         log = super(_ColorfulFormatter, self).formatMessage(record)
-        return log
+        if record.levelno == logging.WARNING:
+            prefix = colored("WARNING", "red", attrs=["blink"])
+        elif record.levelno == logging.ERROR or record.levelno == logging.CRITICAL:
+            prefix = colored("ERROR", "red", attrs=["blink", "underline"])
+        else:
+            return log
+        return prefix + " " + log
 
 
 @functools.lru_cache()
-def setup_logger(
-    name="TiTok",
-    log_level: str | None = None,
-    color=True,
-    use_accelerate=True,
-    output_file=None,
-):
+def setup_logger(name="TiTok", log_level: str | None = None, color=True, use_accelerate=True, output_file=None):
     logger = logging.getLogger(name)
     if log_level is None:
         logger.setLevel(logging.DEBUG)
@@ -41,7 +45,7 @@ def setup_logger(
     ch.setLevel(logging.DEBUG)
     if color:
         formatter = _ColorfulFormatter(
-            "%(message)s",
+            colored("[%(asctime)s %(name)s]: ", "green") + "%(message)s",
             datefmt="%m/%d %H:%M:%S",
             root_name=name,
         )
