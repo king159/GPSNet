@@ -252,11 +252,6 @@ class GSPNetEncoderBlock(nn.Module):
         self.pre_feedforward_layernorm = GSPNetRMSNorm(config.hidden_size, eps=getattr(config, "rms_norm_eps", 1e-6))
         self.post_feedforward_layernorm = GSPNetRMSNorm(config.hidden_size, eps=getattr(config, "rms_norm_eps", 1e-6))
 
-        # ConGSPNetioning modulation
-        self.adaLN_modulation = nn.Sequential(
-            nn.SiLU(), nn.Linear(config.hidden_size, 8 * config.hidden_size, bias=True)
-        )
-
     def forward(self, x, attention_mask=None):
         return torch.utils.checkpoint.checkpoint(self._forward, x, attention_mask, use_reentrant=False)
 
@@ -290,23 +285,6 @@ class GSPNetEncoderBlock(nn.Module):
         hidden_states = residual + hidden_states
 
         return hidden_states
-
-
-class GSPNetFinalLayer(nn.Module):
-    """
-    The final layer of GSPNet.
-    """
-
-    def __init__(self, hidden_size, patch_size, out_channels):
-        super().__init__()
-        self.norm_final = nn.LayerNorm(hidden_size, elementwise_affine=False, eps=1e-6)
-        self.linear = nn.Linear(hidden_size, patch_size * patch_size * out_channels, bias=True)
-        self.adaLN_modulation = nn.Sequential(nn.SiLU(), nn.Linear(hidden_size, 2 * hidden_size, bias=True))
-
-    def forward(self, x, c):
-        shift, scale = self.adaLN_modulation(c).chunk(2, dim=1)
-        x = modulate(self.norm_final(x), shift, scale)
-        return x
 
 
 class GSPNet(nn.Module):

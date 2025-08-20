@@ -116,10 +116,10 @@ class SpatialEvaluator(nn.Module):
         """
         Resets the evaluator's state, clearing accumulated results.
         """
-        self.tp = torch.zeros(self.num_pattern_classes).cuda()
-        self.fp = torch.zeros(self.num_pattern_classes).cuda()
-        self.fn = torch.zeros(self.num_pattern_classes).cuda()
-        self.tn = torch.zeros(self.num_pattern_classes).cuda()
+        self.tp = torch.zeros(self.num_pattern_classes).to(self.device)
+        self.fp = torch.zeros(self.num_pattern_classes).to(self.device)
+        self.fn = torch.zeros(self.num_pattern_classes).to(self.device)
+        self.tn = torch.zeros(self.num_pattern_classes).to(self.device)
 
     def update(self, pred_patterns, gt_patterns):
         """

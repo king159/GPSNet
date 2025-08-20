@@ -41,7 +41,7 @@ def train_one_step(
         gen_logs["train/" + k] = accelerator.gather(v).mean().item()
 
     # Backpropagate the loss
-    accelerator.backward(loss.mean())
+    accelerator.backward(loss)
 
     # Perform optimization step if gradients are synchronized
     if config.training.max_grad_norm is not None and accelerator.sync_gradients:

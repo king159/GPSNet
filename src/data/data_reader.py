@@ -50,36 +50,43 @@ def get_dataloader(config, is_train: bool = True, **kwargs) -> DataLoader:
 
 def collate_spatial_data(
     batch: list[tuple[torch.Tensor, ...]],
-    gene_id_pad_value: int = 483,
-    position_pad_value: float = -1.0,
-    num_multi_labes: int = 3,
-) -> tuple[torch.Tensor, ...]:
+    gene_id_pad_value: int,
+    position_pad_value: float,
+    num_multi_labels: int,
+) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor, torch.Tensor]:
     """
-    `483` as the padding value for gene IDs and `-1.0` for both x and y coordinates.
+    Pads a batch of spatial gene data.
     Args:
-        batch: A list of tuples, where each tuple contains (gene, coord, cell_index, label).
+        batch: List of (gene_ids, coords, labels) tuples.
+        gene_id_pad_value: padding value for gene IDs (passed in from dataset).
+        position_pad_value: padding value for coordinates.
+        num_multi_labels: number of multi‐label dimensions.
+    Returns:
+        padded_gene_ids: LongTensor of shape (B, L)
+        padded_coordinates: FloatTensor of shape (B, L, 2)
+        stacked_labels: Tensor of shape (B, L, num_multi_labels)
+        padding_mask: BoolTensor of shape (B, L)
     """
-    # Separate gene_ids and coordinates
+    # unpack batch
     gene_ids_list = [item[0] for item in batch]
     coordinates_list = [item[1] for item in batch]
     label_list = [item[2] for item in batch]
 
-    # Pad gene_ids sequences
+    # pad gene IDs and build mask
     padded_gene_ids = pad_sequence(gene_ids_list, batch_first=True, padding_value=gene_id_pad_value)
-
-    # Create padding mask
     padding_mask = padded_gene_ids != gene_id_pad_value
 
-    # Pad coordinates sequences
-    max_len = padded_gene_ids.shape[1]
-    batch_size = len(batch)
-    padded_coordinates = torch.full((batch_size, max_len, 2), position_pad_value, dtype=torch.float)
+    # pad coordinates to same length
+    batch_size, max_len = len(batch), padded_gene_ids.size(1)
+    padded_coordinates = torch.full((batch_size, max_len, 2), fill_value=position_pad_value, dtype=torch.float)
+    for i, coords in enumerate(coordinates_list):
+        seq_len = coords.size(0)
+        padded_coordinates[i, :seq_len] = coords
 
-    for i, pos_tensor in enumerate(coordinates_list):
-        seq_len = pos_tensor.shape[0]
-        padded_coordinates[i, :seq_len, :] = pos_tensor
+    # stack labels along batch dim
+    stacked_labels = torch.stack(label_list, dim=0)
 
-    return padded_gene_ids, padded_coordinates, torch.stack(label_list), padding_mask
+    return padded_gene_ids, padded_coordinates, stacked_labels, padding_mask
 
 
 class NIH3T3Dataset(Dataset):
@@ -151,7 +158,7 @@ class CosMxLungDataset(Dataset):
             collate_spatial_data,
             gene_id_pad_value=self.gene_id_pad_value,
             position_pad_value=self.position_pad_value,
-            num_multi_labes=len(self.multi_labels),
+            num_multi_labels=len(self.multi_labels),
         )
 
     def __len__(self):

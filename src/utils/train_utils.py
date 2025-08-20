@@ -8,14 +8,6 @@ import torch.nn as nn
 from omegaconf import OmegaConf
 
 
-def ema_update(model_dest: nn.Module, model_src: nn.Module, rate):
-    param_dict_src = dict(model_src.named_parameters())
-    for p_name, p_dest in model_dest.named_parameters():
-        p_src = param_dict_src[p_name]
-        assert p_src is not p_dest
-        p_dest.data.mul_(rate).add_((1 - rate) * p_src.data)
-
-
 def save_checkpoint(model, output_dir, accelerator, global_step, logger) -> Path:
     save_path = Path(output_dir) / f"checkpoint-{global_step}"
     logger.info(f"Saved state to {save_path}")
@@ -138,7 +130,9 @@ def grad_norm(model):
     total_norm = 0.0
     for p in model.parameters():
         param_norm = p.grad.data.norm(2)
-        total_norm += param_norm.item() ** 2
+        if p.grad is not None:
+            param_norm = p.grad.data.norm(2)
+            total_norm += param_norm.item() ** 2
     total_norm = total_norm ** (1.0 / 2)
     return total_norm
 
