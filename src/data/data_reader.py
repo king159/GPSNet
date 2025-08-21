@@ -209,7 +209,7 @@ class U2OSDataset(Dataset):
 
         # get knn indices (convert list-of-lists -> numeric 2D array first)
         knn_list = spot_table["knn_indices"].to_pylist()
-        knn_array = np.asarray([np.asarray(row, dtype=np.int64) for row in knn_list], dtype=np.int64)
+        knn_array = np.stack([np.asarray(row, dtype=np.int64) for row in knn_list], axis=0)
         knn_indices = torch.tensor(knn_array, dtype=torch.long)
 
         return gene_ids, coords, labels, knn_indices
@@ -269,7 +269,7 @@ class CosMxLungDataset(Dataset):
 
         # get knn indices (convert list-of-lists -> numeric 2D array first)
         knn_list = spot_table["knn_indices"].to_pylist()
-        knn_array = np.asarray([np.asarray(row, dtype=np.int64) for row in knn_list], dtype=np.int64)
+        knn_array = np.asarray(knn_list, dtype=np.int64)
         knn_indices = torch.tensor(knn_array, dtype=torch.long)
 
         return gene_ids, coords, labels, knn_indices

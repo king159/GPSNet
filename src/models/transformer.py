@@ -370,7 +370,9 @@ class GSPNet(nn.Module):
             # Use the valid knn_indices to set the allowed attention connections
             sparse_attention_mask[valid_batch_indices, valid_src_indices, valid_knn_indices] = True
             # Combine with the original padding mask
-            encoder_attention_mask = sparse_attention_mask & attention_mask.unsqueeze(1)
+            encoder_attention_mask = sparse_attention_mask & (
+                attention_mask.unsqueeze(1) & attention_mask.unsqueeze(2)
+            )
         else:
             encoder_attention_mask = attention_mask
 

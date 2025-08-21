@@ -28,7 +28,7 @@ class _ColorfulFormatter(logging.Formatter):
         elif record.levelno == logging.ERROR or record.levelno == logging.CRITICAL:
             prefix = colored("ERROR", "red", attrs=["blink", "underline"])
         else:
-            return log
+            prefix = colored(record.levelname, "green")
         return prefix + " " + log
 
 

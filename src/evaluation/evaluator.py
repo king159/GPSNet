@@ -26,9 +26,14 @@ def eval_spatial(config, model, test_dataloader, accelerator, evaluator, logger,
     gc.collect()
 
     for batch in tqdm(test_dataloader, desc="Evaluating", disable=not accelerator.is_main_process):
-        batch_gene, batch_coord, batch_label, batch_attention_mask = batch
+        batch_gene, batch_coord, batch_label, batch_attention_mask, batch_knn_indices = batch
 
-        pred_patterns = model(rna_genes=batch_gene, rna_coords=batch_coord, attention_mask=batch_attention_mask)
+        pred_patterns = model(
+            rna_genes=batch_gene,
+            rna_coords=batch_coord,
+            attention_mask=batch_attention_mask,
+            knn_indices=batch_knn_indices,
+        )
 
         evaluator.update(
             pred_patterns=F.sigmoid(pred_patterns),

@@ -195,6 +195,8 @@ def main():
         groups = list(df.groupby("cell_index", observed=True))
         cell_rows, spot_dfs = [], []
         max_workers = int(cfg.num_workers) if "num_workers" in cfg else cpu_count()
+        if max_workers > len(groups):
+            max_workers = len(groups)
         func = partial(process_group4cosmx_lung, gene_to_idx=gene_to_idx, k=k)
 
         with ProcessPoolExecutor(max_workers=max_workers) as executor:
@@ -278,6 +280,8 @@ def main():
         groups = list(df.groupby("cell"))
         cell_rows, spot_dfs = [], []
         max_workers = int(cfg.num_workers) if "num_workers" in cfg else cpu_count()
+        if max_workers > len(groups):
+            max_workers = len(groups)
         func = partial(process_group4u2os, gene_to_idx=gene_to_idx, k=k)
 
         with ProcessPoolExecutor(max_workers=max_workers) as executor:
