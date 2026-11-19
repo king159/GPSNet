@@ -24,8 +24,6 @@ def main():
         "--evaluation-gpus", nargs=3, help="Three distinct allocated GPU UUIDs for parallel frozen-model evaluation."
     )
     args = p.parse_args()
-    if not os.getenv("SLURM_JOB_ID"):
-        raise RuntimeError("Compute GPU required.")
     completed_selection = Path(f"outputs/rebuttal/selections/{args.dataset}_{args.method}.json")
     if completed_selection.exists() and json.loads(completed_selection.read_text()).get("complete"):
         print("Selection and final evaluation already complete", completed_selection, flush=True)

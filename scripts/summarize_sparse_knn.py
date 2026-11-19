@@ -3,7 +3,6 @@
 import csv
 import hashlib
 import json
-import os
 import shutil
 from pathlib import Path
 
@@ -19,8 +18,6 @@ SEEDS = (42, 137, 2026)
 
 
 def main():
-    if not os.getenv('SLURM_JOB_ID'):
-        raise RuntimeError('Run analysis on a compute node')
     summary = ROOT / 'summary'
     summary.mkdir(parents=True, exist_ok=True)
     measurements = []

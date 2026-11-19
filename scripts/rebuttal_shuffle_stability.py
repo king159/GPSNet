@@ -2,7 +2,6 @@
 
 import argparse
 import json
-import os
 import sys
 import time
 from pathlib import Path
@@ -23,8 +22,8 @@ def main():
     p.add_argument("--dataset", choices=VOCAB, required=True)
     p.add_argument("--seed", type=int, required=True)
     args = p.parse_args()
-    if not os.getenv("SLURM_JOB_ID"):
-        raise RuntimeError("Compute GPU required.")
+    if not torch.cuda.is_available():
+        raise RuntimeError("A CUDA GPU is required.")
     torch.set_num_threads(4)
     torch.backends.cuda.matmul.allow_tf32 = True
     source = Path(f"outputs/rebuttal/runs/{args.dataset}/shuffle/seed{args.seed}")

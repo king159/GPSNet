@@ -1,7 +1,6 @@
 """Render complete attention examples and summarize paired sensitivity analyses."""
 
 import json
-import os
 from pathlib import Path
 
 import matplotlib
@@ -158,8 +157,6 @@ def aggregate(dataset, folders):
 
 
 def main():
-    if not os.getenv("SLURM_JOB_ID"):
-        raise RuntimeError("Compute node required.")
     target = ROOT / "summary"
     target.mkdir(exist_ok=True)
     aggregated = []

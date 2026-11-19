@@ -23,7 +23,8 @@ def main():
     parser.add_argument("--index-bits", type=int, choices=(32, 64), default=64)
     parser.add_argument("--root", default="outputs/rebuttal/sparse_knn/largest_cell")
     args = parser.parse_args()
-    assert os.getenv("SLURM_JOB_ID") and torch.cuda.is_available()
+    if not torch.cuda.is_available():
+        raise RuntimeError("A CUDA GPU is required.")
     torch.set_num_threads(4)
     torch.backends.cuda.matmul.allow_tf32 = True
     torch.backends.cudnn.allow_tf32 = True
@@ -69,7 +70,7 @@ def main():
                  if any(word in event.key for word in ("scaled_dot_product", "flash_attention", "efficient_attention"))}
     edge_count = int(cpu["knn"].numel())
     row = dict(mode=args.mode, input_index_bits=args.index_bits, cell=cell,
-               gpu=torch.cuda.get_device_name(), job=os.environ["SLURM_JOB_ID"],
+               gpu=torch.cuda.get_device_name(), job=os.getenv("SLURM_JOB_ID"),
                resident_allocated_bytes=resident, peak_allocated_bytes=peak,
                incremental_peak_bytes=peak-resident,
                input_neighbor_bytes=0 if args.mode == "full" else edge_count * (args.index_bits // 8),

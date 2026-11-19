@@ -2,7 +2,6 @@
 
 import argparse
 import json
-import os
 from pathlib import Path
 
 
@@ -10,8 +9,6 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--require-complete", action="store_true")
     args = parser.parse_args()
-    if not os.getenv("SLURM_JOB_ID"):
-        raise RuntimeError("Run on an allocated compute node.")
     root = Path("outputs/rebuttal")
     paths = set()
     for pattern in (
@@ -53,7 +50,9 @@ def main():
         "fits_complete": sum(row["complete"] for row in rows),
         "fits": rows,
     }
-    (root / "summary" / "training_inventory.json").write_text(json.dumps(report, indent=2) + "\n")
+    target = root / "summary" / "training_inventory.json"
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text(json.dumps(report, indent=2) + "\n")
     print({key: value for key, value in report.items() if key != "fits"})
     if args.require_complete:
         assert report["fits_found"] == report["fits_complete"] == 99, report

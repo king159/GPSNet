@@ -2,7 +2,6 @@
 
 import argparse
 import json
-import os
 from pathlib import Path
 
 import numpy as np
@@ -96,8 +95,6 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--require-complete", action="store_true")
     args = parser.parse_args()
-    if not os.getenv("SLURM_JOB_ID"):
-        raise RuntimeError("Compute node required.")
     report = {
         "checks": [],
         "pending": [],
@@ -154,7 +151,9 @@ def main():
                 report["checks"].append(audit_run(dataset, variant, path, cache))
         print("Audited", dataset, flush=True)
     report["complete"] = not report["pending"] and len(report["checks"]) == 60
-    (ROOT / "summary/artifact_audit.json").write_text(json.dumps(report, indent=2))
+    target = ROOT / "summary" / "artifact_audit.json"
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text(json.dumps(report, indent=2))
     print(
         json.dumps(
             {"passed_runs": len(report["checks"]), "pending": len(report["pending"]), "complete": report["complete"]}

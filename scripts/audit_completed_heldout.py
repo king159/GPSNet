@@ -2,7 +2,6 @@
 """Audit already completed gene-holdout runs without waiting for other methods."""
 import datetime
 import json
-import os
 import sys
 from pathlib import Path
 
@@ -16,8 +15,6 @@ from src.rebuttal.runner import atomic_json
 
 
 def main():
-    if not os.getenv("SLURM_JOB_ID"):
-        raise RuntimeError("Allocated compute node required.")
     partition=load(ROOT/"partition.json")
     cache={}
     fovs={}

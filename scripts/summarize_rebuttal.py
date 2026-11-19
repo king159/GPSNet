@@ -2,7 +2,6 @@
 
 import argparse
 import json
-import os
 import sys
 from pathlib import Path
 
@@ -225,8 +224,6 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--bootstrap", type=int, default=2000)
     args = parser.parse_args()
-    if not os.getenv("SLURM_JOB_ID"):
-        raise RuntimeError("Compute node required.")
     target = ROOT / "summary"
     target.mkdir(exist_ok=True)
     summary = {}

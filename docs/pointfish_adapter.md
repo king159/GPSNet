@@ -36,24 +36,20 @@ This RNA-only, 2D adaptation must be reported under that name. The upstream job 
 
 - Model: [src/models/pointfish.py](../src/models/pointfish.py), selected by `model.name=pointfish`.
 - Configs: `configs/train/{NIH3T3,U2OS,Lung}/pointfish_hf.yaml`.
-- The loader's optional `load_knn=False` avoids reading an irrelevant neighbor cache. `dataset.knn=0` keeps the existing collator API without allocating a dummy graph.
-- Initial optimizer, learning rate, warmup and epoch budgets follow the corresponding GPSNet config. Single-GPU cell batch sizes are 4 for NIH3T3/U2OS and 32 for Lung, matching the archived GPSNet effective batches. These are starting settings, not validation-tuned PointFISH results.
-- Configs use the real validation split and retain a separate `test_path`. The legacy evaluator still optimizes thresholds on whichever labels it receives. Final test reporting requires separately fitted, frozen validation thresholds; do not use that legacy behavior for rebuttal test metrics.
-- Multi-GPU launch multiplies the effective batch unless gradient accumulation/batch sizes are adjusted. For repeated runs, use one GPU per seed and independent output directories.
+- The benchmark loader reads coordinates and gene identities for PointFISH. PointFISH constructs its own graph for each gene cloud.
+- The benchmark uses one GPU per seed and selects checkpoints and class thresholds on the validation split.
 
 ## Verification
 
-Run all commands on an allocated compute node from the repository root:
+From the repository root, run the model tests and use the prepared data for a CUDA smoke run.
 
-    PYTHONPATH=. .venv-rebuttal/bin/python -m unittest discover -s tests -p test_pointfish.py -v
-    PYTHONPATH=. .venv-rebuttal/bin/python scripts/check_pointfish.py
+```bash
+python -m unittest discover -s tests -p test_pointfish.py -v
+gpsnet-benchmark --dataset NIH3T3 --variant pointfish --seed 42 \
+  --smoke-steps 1 --output outputs/smoke/NIH3T3/pointfish/seed42
+```
 
-The tests independently check vector attention and geometric-affine arithmetic against NumPy equations, graph neighborhoods, padding and molecule-permutation invariance, gene-ID routing, absence of cross-gene mixing, the auxiliary branch, and finite gradients for singleton/duplicate clouds.
-
-The GPU check loads two real **training** cells from each dataset, runs BF16 forward/backward and optimizer steps, and checks variable-length multi-cell inference. Results are saved to `outputs/rebuttal/pointfish_adapter_check.json`. These checks do not constitute trained benchmark results. Full end-to-end numerical equivalence against a TensorFlow run has not been tested.
-
-The GPU environment is the project-local `.venv-rebuttal`; the existing preprocessing `.venv` is unchanged. The environment package list is saved under `outputs/rebuttal/environment/`.
-
+The tests check vector attention and geometric-affine arithmetic against NumPy equations, graph neighborhoods, padding and molecule-permutation invariance, gene-ID routing, isolation between genes, the auxiliary branch, and finite gradients for singleton and duplicate clouds. The smoke run checks forward and backward passes with a real training batch and writes `smoke.json`.
 
 ## Trained benchmark results
 

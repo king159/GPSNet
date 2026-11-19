@@ -3,7 +3,6 @@
 import argparse
 import hashlib
 import json
-import os
 import sys
 import time
 from collections import defaultdict
@@ -228,8 +227,8 @@ def main():
     p.add_argument("--dataset", choices=VOCAB, required=True)
     p.add_argument("--seed", type=int, default=42)
     args = p.parse_args()
-    if not os.getenv("SLURM_JOB_ID"):
-        raise RuntimeError("Compute GPU required.")
+    if not torch.cuda.is_available():
+        raise RuntimeError("A CUDA GPU is required.")
     torch.set_num_threads(4)
     torch.backends.cuda.matmul.allow_tf32 = True
     source = Path(f"outputs/rebuttal/runs/{args.dataset}/gpsnet/seed{args.seed}")

@@ -49,9 +49,7 @@ provide additional evaluations.
 
 ```text
 GPSNet/
-├── configs/
-│   ├── train/           # Dataset, model, and ablation configurations
-│   └── accelerate/      # Distributed training settings
+├── configs/train/      # Dataset, model, and ablation configurations
 ├── docs/                # Figures, experimental protocols, and reproduction guide
 ├── scripts/             # Data preparation, cache building, and analysis
 ├── src/

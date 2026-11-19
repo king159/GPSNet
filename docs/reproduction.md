@@ -2,8 +2,6 @@
 
 Set up the environment and prepare the benchmark cache from the repository root. Use CUDA for neural training and timing. [Environment setup and prepared data](../README.md#reproduction)
 
-For the `.sbatch` examples, create the environment at `.venv-rebuttal` and submit from the repository root. Set the job partition and resources for your cluster.
-
 ## Regenerate benchmark inputs
 
 Use a fresh checkout to download the pinned upstream files and reproduce the
@@ -35,6 +33,8 @@ The table gives runner options for the settings used in the corrected benchmark.
 | Set Transformer | NIH3T3 | `--variant baseline --lr 0.00003` |
 | PTv3 | U2OS, Lung | `--variant baseline --grid-size 0.1` |
 | GPSNet with boundary geometry | U2OS | `--variant boundary --attention-backend dense` |
+
+The original exploratory ablation settings are recorded in `configs/train/*/ablation/`. The benchmark runner reads baseline model and optimizer settings from those files and uses the prepared field-of-view splits.
 
 Run `python scripts/rebuttal_gene_prior.py` to fit and score the deterministic gene-only prior. For fresh comparator selection, train the grids in the execution protocol with `--validation-only` and compare the mean `validation_bce` in `validation_result.json` across seeds. Run the winner again with the same output directories and training options, omitting `--validation-only`, to reuse the recovery checkpoints and score the test split. [Candidate grids and split protocol](kdd27_rebuttal_run_protocol.md).
 

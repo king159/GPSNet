@@ -1,7 +1,6 @@
 """Summarize the separate public-human-consensus follow-up, including failures."""
 
 import json
-import os
 from pathlib import Path
 
 import numpy as np
@@ -94,8 +93,6 @@ def summarize(dataset):
 
 
 def main():
-    if not os.getenv("SLURM_JOB_ID"):
-        raise RuntimeError("Compute node required.")
     result = [r for d in ("NIH3T3", "U2OS") if (r := summarize(d)) is not None]
     target = ROOT / "summary"
     target.mkdir(exist_ok=True)
