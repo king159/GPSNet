@@ -1,0 +1,68 @@
+# PointFISH RNA-only adaptation; initial settings, to be tuned on validation only.
+# Single-GPU cell batch matches archived GPSNet effective batch (NIH/U2OS=4, Lung=32).
+# dataset.knn=0 skips the unused cell-wide graph; dynamic PointFISH k=20.
+experiment:
+  project: GPSNet
+  name: U2OS_pointfish_xy
+  output_dir: outputs/rebuttal/pointfish_xy/U2OS/seed42
+  max_train_examples: 819
+  save_every: 100000
+  eval_every: 204
+  log_every: 50
+  log_grad_norm_every: 100000
+  resume: false
+training:
+  enable_tf32: true
+  gradient_accumulation_steps: 1
+  seed: 42
+  mixed_precision: bf16
+  enable_wandb: false
+  epoch: 5
+  max_grad_norm: 1.0
+optimizer:
+  name: adamw
+  lr: 1.0e-05
+  weight_decay: 0.03
+  betas:
+  - 0.9
+  - 0.9
+lr_scheduler:
+  name: customized
+  warmup_steps: 1000
+model:
+  name: pointfish
+  gene_vocab_size: 130
+  num_labels: 4
+  input_dimensions: 2
+  pointfish_k: 20
+  pointfish_heads: 3
+  inputs_alignment: true
+  features_alignment: false
+  filters_pre:
+  - 128
+  - 256
+  - 512
+  - 1024
+  filters_post:
+  - 512
+  - 256
+  dropout: 0.1
+  normalize_gene_cloud: false
+  gene_cloud_batch_size: 256
+  max_padded_points: 16384
+  knn_query_chunk_size: 256
+  gradient_checkpointing: true
+  auxiliary_dimensions: 0
+dataset:
+  name: U2OS
+  train_path:
+  - ./kongzhuan/U2OS_train/U2OS_train_cells.parquet
+  val_path:
+  - ./kongzhuan/U2OS_val/U2OS_val_cells.parquet
+  num_workers: 2
+  per_gpu_batch_size: 4
+  val_per_gpu_batch_size: 4
+  knn: 0
+  test_path:
+  - ./kongzhuan/U2OS_test/U2OS_test_cells.parquet
+  load_knn: false

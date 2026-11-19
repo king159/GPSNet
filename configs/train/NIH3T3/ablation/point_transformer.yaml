@@ -1,0 +1,45 @@
+experiment:
+  project: GPSNet
+  name: NIH3T3_PointTransformer
+  output_dir: workdir_NIH3T3_PointTransformer
+  max_train_examples: 135
+  save_every: 100000
+  eval_every: 100000
+  log_every: 50
+  log_grad_norm_every: 100000
+  resume: false
+training:
+  enable_tf32: true
+  gradient_accumulation_steps: 1
+  seed: 42
+  mixed_precision: bf16
+  epoch: 10
+  max_grad_norm: 1.0
+  enable_wandb: true
+optimizer:
+  name: adamw
+  lr: 1.0e-05
+  weight_decay: 0.03
+  betas:
+    - 0.9
+    - 0.9
+lr_scheduler:
+  name: customized
+  warmup_steps: 5000
+model:
+  name: point_transformer
+  gradient_checkpointing: false
+  ptv3_variant: large
+  num_heads: 12
+  hidden_size: 768
+  gene_vocab_size: 3721
+  num_labels: 4
+dataset:
+  name: NIH3T3
+  train_path:
+    - ./kongzhuan/NIH3T3_train/NIH3T3_train_cells.parquet
+  val_path:
+    - ./kongzhuan/NIH3T3_test/NIH3T3_test_cells.parquet
+  num_workers: 2
+  per_gpu_batch_size: 1
+  val_per_gpu_batch_size: 1

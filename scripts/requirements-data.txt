@@ -1,0 +1,13 @@
+# Minimal environment for download_hf_dataset.py and prepare_hf_dataset.py.
+# uv pip install --python .venv/bin/python -r scripts/requirements-data.txt
+# validate_hf_dataset.py additionally uses the project's torch installation.
+anndata==0.11.4
+h5py==3.16.0
+huggingface-hub==2.1.1
+numpy==2.2.6
+omegaconf==2.3.1
+pandas==2.3.3
+pyarrow==25.0.1
+scipy==1.15.3
+socksio==1.0.0
+tqdm==4.70.1

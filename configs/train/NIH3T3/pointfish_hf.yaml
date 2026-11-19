@@ -1,0 +1,68 @@
+# PointFISH RNA-only adaptation; initial settings, to be tuned on validation only.
+# Single-GPU cell batch matches archived GPSNet effective batch (NIH/U2OS=4, Lung=32).
+# dataset.knn=0 skips the unused cell-wide graph; dynamic PointFISH k=20.
+experiment:
+  project: GPSNet
+  name: NIH3T3_pointfish_xy
+  output_dir: outputs/rebuttal/pointfish_xy/NIH3T3/seed42
+  max_train_examples: 135
+  save_every: 100000
+  eval_every: 33
+  log_every: 10
+  resume: false
+training:
+  enable_tf32: true
+  gradient_accumulation_steps: 1
+  seed: 42
+  mixed_precision: bf16
+  enable_wandb: false
+  use_ema: false
+  epoch: 10
+  max_grad_norm: 1.0
+optimizer:
+  name: adamw
+  lr: 0.0001
+  weight_decay: 0.01
+  betas:
+  - 0.9
+  - 0.9
+lr_scheduler:
+  name: customized
+  warmup_steps: 33
+model:
+  name: pointfish
+  gene_vocab_size: 3721
+  num_labels: 4
+  input_dimensions: 2
+  pointfish_k: 20
+  pointfish_heads: 3
+  inputs_alignment: true
+  features_alignment: false
+  filters_pre:
+  - 128
+  - 256
+  - 512
+  - 1024
+  filters_post:
+  - 512
+  - 256
+  dropout: 0.1
+  normalize_gene_cloud: false
+  gene_cloud_batch_size: 256
+  max_padded_points: 16384
+  knn_query_chunk_size: 256
+  gradient_checkpointing: true
+  auxiliary_dimensions: 0
+dataset:
+  name: NIH3T3
+  train_path:
+  - ./kongzhuan/NIH3T3_train/NIH3T3_train_cells.parquet
+  val_path:
+  - ./kongzhuan/NIH3T3_val/NIH3T3_val_cells.parquet
+  num_workers: 2
+  per_gpu_batch_size: 4
+  val_per_gpu_batch_size: 4
+  knn: 0
+  test_path:
+  - ./kongzhuan/NIH3T3_test/NIH3T3_test_cells.parquet
+  load_knn: false

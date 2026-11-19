@@ -1,0 +1,82 @@
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "gpsnet"
+version = "0.1.0"
+description = "Gene-level subcellular RNA localization and the GPSBench benchmark"
+readme = "README.md"
+license = "MIT AND BSD-3-Clause AND CC-BY-NC-4.0"
+license-files = [
+  "LICENSE",
+  "licenses/PointFISH-BSD-3-Clause.txt",
+  "licenses/PointTransformerV3-CC-BY-NC-4.0.txt",
+  "licenses/Numpy-Hilbert-Curve-MIT.txt",
+  "licenses/OCNN-MIT.txt",
+  "licenses/README.md",
+]
+requires-python = ">=3.12,<3.13"
+dependencies = [
+  "accelerate==1.15.0",
+  "anndata==0.11.4",
+  "h5py==3.16.0",
+  "huggingface-hub==2.1.1",
+  "matplotlib==3.11.2",
+  "numpy==2.2.6",
+  "omegaconf==2.3.1",
+  "pandas==2.3.3",
+  "pyarrow==25.0.1",
+  "safetensors==0.8.0",
+  "scikit-learn==1.9.1",
+  "scipy==1.15.3",
+  "shapely==2.1.2",
+  "socksio==1.0.0",
+  "torch==2.10.0",
+  "torchvision==0.25.0",
+  "tqdm==4.70.1",
+]
+
+[project.scripts]
+gpsnet-benchmark = "src.rebuttal.runner:main"
+
+[tool.hatch.build.targets.wheel]
+only-include = ["src"]
+exclude = ["/src/demo"]
+
+[tool.hatch.build.targets.sdist]
+include = ["/src", "/configs", "/scripts", "/README.md", "/pyproject.toml", "/LICENSE", "/licenses"]
+exclude = ["/src/demo"]
+
+[tool.coverage.run]
+source = ["src"]
+
+[tool.ruff]
+target-version = "py312"
+line-length = 119
+
+[tool.ruff.lint]
+# Never enforce `E501` (line length violations).
+ignore = ["C901", "E501", "E741", "F402", "F823"]
+select = ["C", "E", "F", "I", "W", "RUF013"]
+
+# Ignore import violations in all `__init__.py` files.
+[tool.ruff.lint.per-file-ignores]
+"__init__.py" = ["E402", "F401", "F403", "F811"]
+
+[tool.ruff.lint.isort]
+lines-after-imports = 2
+known-first-party = ["src"]
+
+[tool.ruff.format]
+# Like Black, use double quotes for strings.
+quote-style = "double"
+
+# Like Black, indent with spaces, rather than tabs.
+indent-style = "space"
+
+# Like Black, respect magic trailing commas.
+skip-magic-trailing-comma = false
+
+# Like Black, automatically detect the appropriate line ending.
+line-ending = "auto"

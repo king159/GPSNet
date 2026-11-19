@@ -1,0 +1,48 @@
+name: Deploy GPSNet project page
+
+on:
+  push:
+    branches: [gh-pages]
+  public:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: github-pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: ${{ !github.event.repository.private && github.event.repository.has_pages }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Check out website source
+        uses: actions/checkout@v7
+        with:
+          ref: gh-pages
+          path: website
+          persist-credentials: false
+      - name: Verify website assets
+        run: |
+          test -s website/index.html
+          test -s website/data/benchmark-results.csv
+          node --check website/js/site.js
+          node --check website/js/classification.js
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v6
+      - name: Upload static project page
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: website
+          include-hidden-files: true
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5

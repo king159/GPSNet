@@ -1,0 +1,48 @@
+experiment:
+  project: GPSNet
+  name: U2OS_ablate_full
+  output_dir: workdir_U2OS_ablate_full
+  max_train_examples: 819
+  save_every: 100000
+  eval_every: 204
+  log_every: 50
+  log_grad_norm_every: 100000
+  resume: false
+training:
+  enable_tf32: true
+  gradient_accumulation_steps: 1
+  seed: 42
+  mixed_precision: bf16
+  enable_wandb: true
+  epoch: 5
+  max_grad_norm: 1.0
+optimizer:
+  name: adamw
+  lr: 1.0e-05
+  weight_decay: 0.03
+  betas:
+    - 0.9
+    - 0.9
+lr_scheduler:
+  name: customized
+  warmup_steps: 1000
+model:
+  name: gpsnet_sparse_ablation
+  attention_mode: full
+  gradient_checkpointing: false
+  num_heads: 12
+  hidden_size: 768
+  depth: 6
+  decoder_depth: 6
+  num_labels: 4
+  gene_vocab_size: 130
+dataset:
+  name: U2OS
+  train_path:
+    - ./kongzhuan/U2OS_train/U2OS_train_cells.parquet
+  val_path:
+    - ./kongzhuan/U2OS_test/U2OS_test_cells.parquet
+  num_workers: 2
+  per_gpu_batch_size: 1
+  val_per_gpu_batch_size: 1
+  knn: 256
