@@ -106,7 +106,6 @@ def write_card(output, datasets, rows):
         "tags: [biology, spatial-transcriptomics, rna-localization, point-cloud]",
         "configs:",
     ]
-    summary = ["## Packaged splits", "", "| Task | Split | Cells | Molecules |", "| --- | --- | ---: | ---: |"]
     totals = ["| Dataset | Cells | RNA molecules | Genes |", "| --- | ---: | ---: | ---: |"]
     cell_count = molecule_count = 0
     for name in datasets:
@@ -118,22 +117,23 @@ def write_card(output, datasets, rows):
             cells += row["cells"]
             molecules += row["molecules"]
             metadata.extend([f"  - split: {hub_split}", f"    path: data/{key}/{key}_cells.parquet"])
-            summary.append(f"| {name} | {hub_split} | {row['cells']:,} | {row['molecules']:,} |")
         totals.append(f"| {name} | {cells:,} | {molecules:,} | {len(VOCABULARIES[name]):,} |")
         cell_count += cells
         molecule_count += molecules
-    metadata.extend(["---", ""])
-    card = (ROOT / "docs" / "gpsbench_dataset_card.md").read_text(encoding="utf-8")
+    metadata.append("---")
+    documentation = (ROOT / "docs" / "gpsbench_dataset_card.md").read_text(encoding="utf-8")
+    card = documentation.split("<!-- Detailed documentation for the GPSNet repository -->", 1)[0].rstrip() + "\n"
+    dataset_noun = "dataset" if len(datasets) == 1 else "datasets"
     overview = [
         "## Dataset overview",
         "",
-        f"This release contains **{len(datasets)} datasets, {cell_count:,} cells, and {molecule_count:,} RNA molecules**.",
+        f"This snapshot contains **{len(datasets)} {dataset_noun}, {cell_count:,} cells, and",
+        f"{molecule_count:,} retained RNA molecules**.",
         "",
         *totals,
     ]
     card = card.replace("## Dataset overview", "\n".join(overview), 1)
-    card = card.replace("## Files and use", "\n".join(summary) + "\n\n## Files and use")
-    (output / "README.md").write_text("\n".join(metadata) + card, encoding="utf-8")
+    (output / "README.md").write_text("\n".join(metadata) + "\n\n" + card, encoding="utf-8")
     terms = ["GPSBench source terms", "", "Each subset retains its source terms."]
     if set(datasets) & {"NIH3T3", "U2OS"}:
         terms.extend(
