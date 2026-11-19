@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="GPSNet combines spatial-locality attention and learnable gene queries to classify subcellular RNA localization patterns. Explore the model and GPSBench results across seqFISH+, MERFISH, and CosMx." />
+  <meta name="theme-color" content="#f2f3fb" />
+  <meta property="og:title" content="GPSNet · From molecules to spatial patterns" />
+  <meta property="og:description" content="Locality-aware gene queries for scalable subcellular gene spatial pattern classification. Three-seed benchmarks, matched human annotations, strict gene holdout, and measured sparse-attention scaling." />
+  <meta property="og:type" content="website" />
+  <meta property="og:image" content="https://personal-page.wjh.app/GPSNet/kandinsky-several-circles.jpg" />
+  <meta property="og:url" content="https://personal-page.wjh.app/GPSNet/" />
+  <title>GPSNet · Subcellular Gene Spatial Pattern Classification</title>
+  <link rel="canonical" href="https://personal-page.wjh.app/GPSNet/" />
+  <link rel="icon" href="img/favicon.svg" type="image/svg+xml" />
+  <link rel="preload" href="fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="css/site.css" />
+  <script src="js/site.js" defer></script>
+  <script src="js/classification.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to content</a>
+  <header class="site-header" data-header>
+    <div class="nav-shell">
+      <a class="brand" href="#top" aria-label="GPSNet home">
+        <svg class="brand-mark" viewBox="0 0 42 42" aria-hidden="true"><circle cx="19" cy="23" r="15" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="23" cy="19" r="8" fill="var(--blue)"/><circle cx="9" cy="29" r="5" fill="var(--gene-b)"/><circle cx="34" cy="9" r="4" fill="var(--gene-c)"/></svg>
+        <span>GPSNet</span>
+      </a>
+      <button class="menu-toggle" type="button" aria-controls="site-nav" aria-expanded="false" data-menu-toggle hidden>Menu <span aria-hidden="true">+</span></button>
+      <nav class="site-nav" id="site-nav" aria-label="Primary navigation">
+        <a href="#overview">Overview</a>
+        <a href="#benchmark">Benchmark</a>
+        <a href="#validation">Validation</a>
+        <a href="#results">Results</a>
+        <a class="nav-code" href="https://github.com/king159/GPSNet" target="_blank" rel="noreferrer">Code</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <section class="hero" id="top" aria-labelledby="paper-title">
+      <div class="hero-grid page-shell">
+        <div class="hero-copy">
+          <h1 id="paper-title">GPSNet<br /><em>Locality-Aware Gene Queries for Scalable Subcellular Gene Spatial Pattern Classification</em></h1>
+          <p class="paper-authors">
+            <a href="https://personal-page.wjh.app/" target="_blank" rel="noreferrer">Jinghao Wang<sup>1,*</sup></a>
+            <a href="https://icecreamartist.github.io/" target="_blank" rel="noreferrer">Xilin Dang<sup>1,*</sup></a>
+            <a href="https://scholar.google.com/citations?user=K-AjhSgAAAAJ" target="_blank" rel="noreferrer">Chang-Yu Hsieh<sup>2</sup></a>
+            <a href="https://scholar.google.com/citations?user=BlSFT8UAAAAJ" target="_blank" rel="noreferrer">Chunbin Gu<sup>1,†</sup></a>
+            <a href="https://appsrv.cse.cuhk.edu.hk/~pheng/index.php" target="_blank" rel="noreferrer">Pheng-Ann Heng<sup>1</sup></a>
+          </p>
+          <p class="paper-affiliations"><span><sup>1</sup> The Chinese University of Hong Kong</span><span><sup>2</sup> Zhejiang University</span></p>
+          <p class="paper-contact"><span><sup>*</sup> Equal contribution</span><span><sup>†</sup> Correspondence: <a href="mailto:gchb4science@gmail.com">gchb4science@gmail.com</a></span></p>
+          <p class="hero-deck">GPSNet reads local neighborhoods of <strong>individual RNA molecules</strong> to predict <strong>gene-level localization patterns</strong> within each cell.</p>
+          <nav class="hero-actions" aria-label="Project resources">
+            <a class="button button-primary" href="https://github.com/king159/GPSNet" target="_blank" rel="noreferrer"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.8a9.2 9.2 0 0 0-2.91 17.93c.46.08.63-.2.63-.44v-1.57c-2.57.56-3.11-1.09-3.11-1.09-.42-1.07-1.03-1.36-1.03-1.36-.84-.57.06-.56.06-.56.93.07 1.42.96 1.42.96.83 1.42 2.18 1.01 2.71.77.08-.6.33-1.01.59-1.24-2.05-.23-4.2-1.02-4.2-4.54 0-1 .36-1.81.96-2.45-.1-.23-.42-1.16.09-2.42 0 0 .78-.25 2.53.94A8.77 8.77 0 0 1 12 9.47c.79 0 1.59.11 2.33.34 1.75-1.19 2.53-.94 2.53-.94.51 1.26.19 2.19.09 2.42.6.64.96 1.45.96 2.45 0 3.53-2.15 4.3-4.2 4.53.33.29.63.85.63 1.72v1.3c0 .24.17.52.64.44A9.2 9.2 0 0 0 12 2.8Z"/></svg>Code <small>GitHub</small></a>
+            <a class="button" href="https://huggingface.co/datasets/king159/GPSBench" target="_blank" rel="noreferrer">Dataset <small>Hugging Face</small></a>
+            <a class="button" href="#results">Explore results <span aria-hidden="true">↗</span></a>
+          </nav>
+        </div>
+        <figure class="hero-art">
+          <a href="kandinsky-several-circles.jpg" target="_blank" rel="noreferrer" aria-label="View the full painting, Several Circles by Wassily Kandinsky"><img src="kandinsky-several-circles.jpg" width="1280" height="1303" fetchpriority="high" alt="Luminous blue, yellow, pink, and green circles overlap against a dark field in Kandinsky’s Several Circles." /></a>
+          <figcaption><cite><a href="https://www.guggenheim.org/artwork/1992" target="_blank" rel="noreferrer">Several Circles, 1926 · Wassily Kandinsky</a></cite></figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="section section-white" id="overview" aria-labelledby="overview-title">
+      <div class="page-shell">
+        <div class="editorial-grid">
+          <div><div class="eyebrow">Overview</div><h2 id="overview-title">From RNA coordinates<br />to localization patterns</h2></div>
+          <div class="editorial-copy"><p class="lead-copy">A cell’s RNA molecules carry more than gene identity. Their arrangement reveals localization patterns within the nucleus, across the cytoplasm, and near cellular boundaries.</p><p>GPSNet takes an unordered set of <strong>RNA coordinates and gene identities</strong> and predicts one or more spatial patterns for each detected gene. The challenge is to preserve local structure while bringing thousands of molecules into a gene-level view.</p></div>
+        </div>
+        <figure class="classification-demo" data-classification-demo aria-labelledby="classification-title">
+          <div class="classification-heading">
+            <h3 id="classification-title">From RNA points to a localization label</h3>
+            <button class="button classification-play" type="button" data-classification-play hidden>
+              <span aria-hidden="true">↻</span> Replay animation
+            </button>
+          </div>
+          <div class="classification-grid">
+            <div class="classification-cell" hidden>
+              <canvas width="1200" height="720" role="img" aria-label="RNA molecules from one gene cluster inside the dashed nuclear boundary of a cell."></canvas>
+              <div class="classification-key">
+                <span>Target gene</span><span>Other genes</span>
+              </div>
+            </div>
+            <div class="classification-output">
+              <h4 class="mono-label">Predicted pattern</h4>
+              <div class="classification-prediction">
+                <strong>Nuclear</strong>
+                <p>The target gene’s RNA molecules cluster inside the nucleus.</p>
+              </div>
+            </div>
+          </div>
+          <figcaption>Illustrative example. Each dot is an RNA molecule, and the dashed outline marks the nucleus. GPSNet uses RNA coordinates and gene identities to predict one or more localization patterns for each gene.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="section section-wash" id="method" data-nav-section="overview" aria-labelledby="method-title">
+      <div class="page-shell">
+        <div class="editorial-grid">
+          <div><div class="eyebrow">Model</div><h2 id="method-title">Local attention and<br />learnable gene queries</h2></div>
+          <div class="editorial-copy"><p class="lead-copy">One encoder–decoder, two task-specific choices: spatial-locality attention and learnable gene queries.</p><p>Coordinate and gene embeddings encode the input point set. The encoder exchanges information among nearby molecules; the decoder turns their representations into aligned gene-level predictions.</p></div>
+        </div>
+        <figure class="paper-figure">
+          <a href="img/architecture.png" target="_blank" rel="noreferrer" aria-label="Open the GPSNet architecture figure at full resolution"><img src="img/architecture.png" width="4148" height="2281" loading="lazy" alt="GPSNet architecture: coordinate and gene embeddings feed an encoder with KNN self-attention; a decoder uses learnable gene queries and cross-attention to predict spatial patterns." /></a>
+          <figcaption><strong>The GPSNet architecture.</strong> KNN-restricted self-attention encodes RNA neighborhoods. Gene queries retrieve molecule-level context through decoder cross-attention, followed by a multi-label classification head. <a href="img/architecture.png" target="_blank" rel="noreferrer">View full figure ↗</a></figcaption>
+        </figure>
+        <div class="method-points">
+          <article><h3>Spatial locality</h3><p>Each molecule attends to its K nearest neighbors. The sparse encoder directly processes O(LK) attention edges. KNN construction, decoder self-attention, and feed-forward layers add to that cost.</p></article>
+          <article><h3>Gene queries</h3><p>A learnable query for each gene produces gene-level outputs from cells with different numbers of molecules.</p></article>
+          <article><h3>Cross-attention</h3><p>Each query reads features from molecules of the same gene after the encoder adds local context. Grouped cross-attention preserves these connections, and query self-attention lets genes interact.</p></article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="benchmark" aria-labelledby="benchmark-title">
+      <div class="page-shell">
+        <div class="editorial-grid">
+          <div><div class="eyebrow">GPSBench</div><h2 id="benchmark-title">Benchmark</h2></div>
+          <div class="editorial-copy"><p class="lead-copy">From dense fibroblast point clouds to human lung tissue, GPSBench compares neural models with spatial and nonspatial controls.</p><p>Each dataset is a <strong>separate supervised task</strong> with its own gene vocabulary and pattern classes. Fixed field-of-view splits, common metrics, and explicit annotation sources make each comparison interpretable.</p></div>
+        </div>
+        <div class="dataset-grid">
+          <article class="dataset-card">
+            <div class="dataset-topline"><h3>NIH/3T3</h3><span>Mouse fibroblasts</span></div>
+            <p>seqFISH+ imaging with Bento reference labels</p>
+            <dl><div><dt>RNA molecules</dt><dd>2,724,808</dd></div><div><dt>Cells</dt><dd>179</dd></div><div><dt>Genes</dt><dd>3,721</dd></div></dl>
+            <p class="dataset-labels">Cell edge · Cytoplasmic · Nuclear · Nuclear edge</p>
+          </article>
+          <article class="dataset-card">
+            <div class="dataset-topline"><h3>U-2 OS</h3><span>Human osteosarcoma</span></div>
+            <p>MERFISH imaging with Bento reference labels</p>
+            <dl><div><dt>RNA molecules</dt><dd>10,634,467</dd></div><div><dt>Cells</dt><dd>1,022</dd></div><div><dt>Genes</dt><dd>130</dd></div></dl>
+            <p class="dataset-labels">Cell edge · Cytoplasmic · Nuclear · Nuclear edge</p>
+          </article>
+          <article class="dataset-card">
+            <div class="dataset-topline"><h3>Lung</h3><span>Human lung tissue</span></div>
+            <p>CosMx SMI imaging with CellComp reference labels</p>
+            <dl><div><dt>RNA molecules</dt><dd>30,304,455</dd></div><div><dt>Cells</dt><dd>100,146</dd></div><div><dt>Genes</dt><dd>960</dd></div></dl>
+            <p class="dataset-labels">Nuclear · Membrane · Cytoplasmic</p>
+          </article>
+        </div>
+        <details class="figure-details"><summary>Explore the reference-label distributions</summary><figure class="paper-figure"><a href="img/label-distribution.png" target="_blank" rel="noreferrer"><img src="img/label-distribution.png" width="3759" height="1241" loading="lazy" alt="Distribution of supplied spatial-pattern annotations across NIH/3T3, U-2 OS, and Lung." /></a><figcaption>Pattern frequencies differ across datasets. “Ambiguous” NIH/3T3 and U-2 OS instances carry two Bento-derived spatial-pattern labels.</figcaption></figure></details>
+        <div class="benchmark-evaluation">
+          <h3>Evaluation</h3>
+          <div class="evaluation-pair">
+            <article><h4>Field-of-view splits</h4><p>Each dataset uses disjoint training, validation, and test fields of view. The final checkpoint minimizes validation BCE. We fit class thresholds on validation predictions and freeze them for testing.</p></article>
+            <article><h4>Reference agreement</h4><p>Three seeds measure variation in macro-F1, AUROC, and binary accuracy. NIH/3T3 and U-2 OS retain cell–gene pairs with finite reference values and a positive Bento pattern. Lung uses compartment-derived reference labels.</p></article>
+          </div>
+          <a class="result-download" href="https://github.com/king159/GPSNet#-data-preparation" target="_blank" rel="noreferrer">GPSBench download and preparation instructions ↗</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="validation" aria-labelledby="validation-title">
+      <div class="page-shell">
+        <div class="editorial-grid">
+          <div><div class="eyebrow">Validation</div><h2 id="validation-title">Human labels and<br />unseen genes</h2></div>
+          <div class="editorial-copy"><p class="lead-copy">Different tests expose different limits.</p><p>Matched human annotations assess a distinct target source in existing cohorts. Strict gene holdout tests cold-start prediction within the Lung platform. Neither establishes independent-cohort biological validation.</p></div>
+        </div>
+        <div class="evidence-block"><h3>Matched human-consensus assessment</h3><p class="protocol-note">Every method uses the same 137 NIH/3T3 pairs (14 cells) and 214 U-2 OS pairs (15 cells), with identical unfiltered vocabulary-matched RNA inputs. FOV 0 is excluded from all neural training, checkpoint selection, and calibration. Baseline hyperparameters use only the remaining validation FOVs.</p>
+<!-- BEGIN HUMAN RESULTS -->
+<div class="score-table-wrap" role="region" aria-label="Human-consensus macro-F1 (%)" tabindex="0"><table class="score-table"><caption>Human-consensus macro-F1 (%)</caption><thead><tr><th scope="col">Method</th><th scope="col">NIH/3T3 · 137 pairs</th><th scope="col">U-2 OS · 214 pairs</th></tr></thead><tbody><tr class="is-gpsnet"><th scope="row">GPSNet</th><td>41.30 ± 5.40</td><td>38.80 ± 3.28</td></tr><tr><th scope="row">Set Transformer</th><td>37.83 ± 0.69</td><td>28.41 ± 1.70</td></tr><tr><th scope="row">PTv3</th><td>46.91 ± 5.75</td><td>39.05 ± 2.49</td></tr><tr><th scope="row">PointFISH adaptation</th><td>28.95 ± 1.33</td><td>24.93 ± 0.81</td></tr><tr><th scope="row">Gene prior</th><td>37.08</td><td>30.26</td></tr><tr><th scope="row">Stored references</th><td>38.11</td><td>39.31</td></tr></tbody></table></div>
+<!-- END HUMAN RESULTS -->
+          <p class="result-note">Mean ± sample SD over three seeds; other comparators are deterministic. PTv3 leads on NIH/3T3; GPSNet, PTv3, and stored references are close on U-2 OS. Stored references are released labels, not a Bento rerun. One FOV per dataset, rare classes, input-distribution shift, and weak none-pattern recognition limit interpretation.</p><a class="result-download" href="data/human-results.csv" download>Download human-label results · CSV ↓</a>
+        </div>
+        <div class="evidence-block"><h3>Strict Lung gene holdout</h3><p class="protocol-note">192 held-out genes are removed from all new training and validation RNAs and labels; embedding/query rows stay initialized and frozen. Selection uses 768 seen genes only. Test coverage: 291,410 pairs, 10,825 cells, three FOVs.</p>
+<!-- BEGIN HELDOUT RESULTS -->
+<div class="score-table-wrap" role="region" aria-label="Lung · 192 held-out genes (%)" tabindex="0"><table class="score-table"><caption>Lung · 192 held-out genes (%)</caption><thead><tr><th scope="col">Method</th><th scope="col">Macro-F1</th><th scope="col">AUROC</th><th scope="col">Binary accuracy</th></tr></thead><tbody><tr class="is-gpsnet"><th scope="row">GPSNet</th><td>66.42 ± 0.20</td><td>82.55 ± 0.27</td><td>78.17 ± 0.06</td></tr><tr><th scope="row">Retrained spatial shuffle</th><td>57.75 ± 0.48</td><td>68.66 ± 0.17</td><td>70.11 ± 0.67</td></tr><tr><th scope="row">PointFISH (2D RNA-only)</th><td>58.84 ± 0.17</td><td>69.12 ± 0.30</td><td>70.29 ± 0.23</td></tr><tr><th scope="row">Global class prior</th><td>54.47</td><td>50.00</td><td>40.48</td></tr></tbody></table></div>
+<!-- END HELDOUT RESULTS -->
+          <p class="result-note">GPSNet exceeds retrained shuffle by 8.67 points, with a descriptive paired 95% interval of [4.84, 11.17]. One fixed same-platform gene partition; this does not establish cross-platform or independent-panel transfer.</p><a class="result-download" href="data/heldout-results.csv" download>Download gene-holdout results · CSV ↓</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-white" id="results" aria-labelledby="results-title">
+      <div class="page-shell">
+        <div class="editorial-grid">
+          <div><div class="eyebrow">Computational references</div><h2 id="results-title">Results</h2></div>
+          <div class="editorial-copy"><p class="lead-copy">GPSNet reaches 71.03, 72.87, and 68.28% mean macro-F1 across the three computational-reference tasks.</p><p>Gains over retrained spatial shuffling are <strong>16.47, 18.13, and 6.91 percentage points</strong>. PTv3 comparisons remain close on U-2 OS and Lung; the paired 95% intervals include zero. These results replace the historical single-run ranking.</p></div>
+        </div>
+        <div class="result-controls" data-result-controls hidden>
+          <label for="dataset-select">Evaluation dataset<select id="dataset-select"><option value="nih3t3">NIH/3T3 · seqFISH+</option><option value="u2os">U-2 OS · MERFISH</option><option value="lung">Lung · CosMx SMI</option></select></label>
+        </div>
+        <div class="metric-picker" role="group" aria-label="Chart metric" data-metric-controls hidden><button type="button" data-metric="f1" aria-pressed="true">Macro-F1 ↑</button><button type="button" data-metric="auc" aria-pressed="false">AUROC ↑</button><button type="button" data-metric="acc" aria-pressed="false">Binary accuracy ↑</button></div>
+        <figure class="score-chart" data-score-chart hidden><div class="score-chart-heading"><h3 id="chart-title">NIH/3T3 · Macro-F1</h3><span class="mono-label">0–100 scale · Higher is better</span></div><p class="chart-description">Mean ± sample SD over three training seeds; whiskers show SD, not confidence intervals. The gene-only prior is deterministic. The boundary variant uses additional geometry.</p><div class="score-bars" id="score-bars" aria-labelledby="chart-title"></div><figcaption id="chart-summary" role="status" aria-live="polite" aria-atomic="true"></figcaption></figure>
+        <!-- Tables remain readable without JavaScript and drive the interactive chart. -->
+<!-- BEGIN CORE RESULTS -->
+<div class="result-panel" data-dataset="nih3t3" data-label="NIH/3T3"><div class="score-table-wrap" role="region" aria-label="NIH/3T3 results" tabindex="0"><table class="score-table"><caption>NIH/3T3 · Computational-reference agreement (%)</caption><thead><tr><th scope="col">Method</th><th scope="col">Macro-F1 ↑</th><th scope="col">AUROC ↑</th><th scope="col">Binary accuracy ↑</th></tr></thead><tbody><tr data-kind="model" class="is-model"><th scope="row">Gene-only prior</th><td data-score="f1" data-mean="53.06" data-sd="">53.06</td><td data-score="auc" data-mean="73.87" data-sd="">73.87</td><td data-score="acc" data-mean="67.12" data-sd="">67.12</td></tr><tr data-kind="model" class="is-model"><th scope="row">Gene + abundance</th><td data-score="f1" data-mean="53.97" data-sd="0.15">53.97 ± 0.15</td><td data-score="auc" data-mean="76.07" data-sd="0.19">76.07 ± 0.19</td><td data-score="acc" data-mean="68.84" data-sd="0.69">68.84 ± 0.69</td></tr><tr data-kind="model" class="is-model"><th scope="row">Retrained spatial shuffle</th><td data-score="f1" data-mean="54.56" data-sd="1.45">54.56 ± 1.45</td><td data-score="auc" data-mean="77.80" data-sd="1.83">77.80 ± 1.83</td><td data-score="acc" data-mean="69.88" data-sd="4.21">69.88 ± 4.21</td></tr><tr data-kind="gpsnet" class="is-gpsnet"><th scope="row">GPSNet</th><td data-score="f1" data-mean="71.03" data-sd="1.36">71.03 ± 1.36</td><td data-score="auc" data-mean="90.49" data-sd="0.82">90.49 ± 0.82</td><td data-score="acc" data-mean="84.19" data-sd="0.79">84.19 ± 0.79</td></tr><tr data-kind="model" class="is-model"><th scope="row">Set Transformer</th><td data-score="f1" data-mean="50.38" data-sd="3.43">50.38 ± 3.43</td><td data-score="auc" data-mean="73.37" data-sd="0.84">73.37 ± 0.84</td><td data-score="acc" data-mean="66.64" data-sd="1.58">66.64 ± 1.58</td></tr><tr data-kind="model" class="is-model"><th scope="row">Matched full attention</th><td data-score="f1" data-mean="67.17" data-sd="0.09">67.17 ± 0.09</td><td data-score="auc" data-mean="88.41" data-sd="0.39">88.41 ± 0.39</td><td data-score="acc" data-mean="82.09" data-sd="0.79">82.09 ± 0.79</td></tr><tr data-kind="model" class="is-model"><th scope="row">PointFISH (2D RNA-only)</th><td data-score="f1" data-mean="41.55" data-sd="0.23">41.55 ± 0.23</td><td data-score="auc" data-mean="62.14" data-sd="0.29">62.14 ± 0.29</td><td data-score="acc" data-mean="51.96" data-sd="2.46">51.96 ± 2.46</td></tr></tbody></table></div></div>
+<div class="result-panel" data-dataset="u2os" data-label="U-2 OS"><div class="score-table-wrap" role="region" aria-label="U-2 OS results" tabindex="0"><table class="score-table"><caption>U-2 OS · Computational-reference agreement (%)</caption><thead><tr><th scope="col">Method</th><th scope="col">Macro-F1 ↑</th><th scope="col">AUROC ↑</th><th scope="col">Binary accuracy ↑</th></tr></thead><tbody><tr data-kind="model" class="is-model"><th scope="row">Gene-only prior</th><td data-score="f1" data-mean="53.97" data-sd="">53.97</td><td data-score="auc" data-mean="79.36" data-sd="">79.36</td><td data-score="acc" data-mean="70.77" data-sd="">70.77</td></tr><tr data-kind="model" class="is-model"><th scope="row">Gene + abundance</th><td data-score="f1" data-mean="55.14" data-sd="0.22">55.14 ± 0.22</td><td data-score="auc" data-mean="80.65" data-sd="0.12">80.65 ± 0.12</td><td data-score="acc" data-mean="73.96" data-sd="0.78">73.96 ± 0.78</td></tr><tr data-kind="model" class="is-model"><th scope="row">Retrained spatial shuffle</th><td data-score="f1" data-mean="54.74" data-sd="0.14">54.74 ± 0.14</td><td data-score="auc" data-mean="79.83" data-sd="0.21">79.83 ± 0.21</td><td data-score="acc" data-mean="75.40" data-sd="1.51">75.40 ± 1.51</td></tr><tr data-kind="gpsnet" class="is-gpsnet"><th scope="row">GPSNet</th><td data-score="f1" data-mean="72.87" data-sd="0.71">72.87 ± 0.71</td><td data-score="auc" data-mean="92.43" data-sd="0.33">92.43 ± 0.33</td><td data-score="acc" data-mean="87.26" data-sd="0.75">87.26 ± 0.75</td></tr><tr data-kind="model" class="is-model"><th scope="row">PTv3</th><td data-score="f1" data-mean="73.39" data-sd="0.59">73.39 ± 0.59</td><td data-score="auc" data-mean="92.25" data-sd="0.21">92.25 ± 0.21</td><td data-score="acc" data-mean="87.76" data-sd="0.24">87.76 ± 0.24</td></tr><tr data-kind="model" class="is-model"><th scope="row">Matched full attention</th><td data-score="f1" data-mean="66.75" data-sd="0.48">66.75 ± 0.48</td><td data-score="auc" data-mean="88.59" data-sd="0.37">88.59 ± 0.37</td><td data-score="acc" data-mean="82.59" data-sd="0.19">82.59 ± 0.19</td></tr><tr data-kind="model" class="is-model" data-extra-inputs><th scope="row">GPSNet + boundaries</th><td data-score="f1" data-mean="78.11" data-sd="0.39">78.11 ± 0.39</td><td data-score="auc" data-mean="95.09" data-sd="0.19">95.09 ± 0.19</td><td data-score="acc" data-mean="89.94" data-sd="0.31">89.94 ± 0.31</td></tr><tr data-kind="model" class="is-model"><th scope="row">PointFISH (2D RNA-only)</th><td data-score="f1" data-mean="43.58" data-sd="0.30">43.58 ± 0.30</td><td data-score="auc" data-mean="64.81" data-sd="0.95">64.81 ± 0.95</td><td data-score="acc" data-mean="55.53" data-sd="1.02">55.53 ± 1.02</td></tr></tbody></table></div></div>
+<div class="result-panel" data-dataset="lung" data-label="Lung"><div class="score-table-wrap" role="region" aria-label="Lung results" tabindex="0"><table class="score-table"><caption>Lung · Computational-reference agreement (%)</caption><thead><tr><th scope="col">Method</th><th scope="col">Macro-F1 ↑</th><th scope="col">AUROC ↑</th><th scope="col">Binary accuracy ↑</th></tr></thead><tbody><tr data-kind="model" class="is-model"><th scope="row">Gene-only prior</th><td data-score="f1" data-mean="56.96" data-sd="">56.96</td><td data-score="auc" data-mean="61.74" data-sd="">61.74</td><td data-score="acc" data-mean="63.46" data-sd="">63.46</td></tr><tr data-kind="model" class="is-model"><th scope="row">Gene + abundance</th><td data-score="f1" data-mean="59.96" data-sd="0.06">59.96 ± 0.06</td><td data-score="auc" data-mean="67.88" data-sd="0.11">67.88 ± 0.11</td><td data-score="acc" data-mean="68.16" data-sd="0.30">68.16 ± 0.30</td></tr><tr data-kind="model" class="is-model"><th scope="row">Retrained spatial shuffle</th><td data-score="f1" data-mean="61.37" data-sd="0.16">61.37 ± 0.16</td><td data-score="auc" data-mean="72.07" data-sd="0.17">72.07 ± 0.17</td><td data-score="acc" data-mean="70.11" data-sd="0.11">70.11 ± 0.11</td></tr><tr data-kind="gpsnet" class="is-gpsnet"><th scope="row">GPSNet</th><td data-score="f1" data-mean="68.28" data-sd="1.26">68.28 ± 1.26</td><td data-score="auc" data-mean="83.37" data-sd="1.34">83.37 ± 1.34</td><td data-score="acc" data-mean="77.95" data-sd="0.96">77.95 ± 0.96</td></tr><tr data-kind="model" class="is-model"><th scope="row">PTv3</th><td data-score="f1" data-mean="67.25" data-sd="0.30">67.25 ± 0.30</td><td data-score="auc" data-mean="82.13" data-sd="0.37">82.13 ± 0.37</td><td data-score="acc" data-mean="77.27" data-sd="0.18">77.27 ± 0.18</td></tr><tr data-kind="model" class="is-model"><th scope="row">Matched full attention</th><td data-score="f1" data-mean="68.87" data-sd="0.21">68.87 ± 0.21</td><td data-score="auc" data-mean="84.11" data-sd="0.23">84.11 ± 0.23</td><td data-score="acc" data-mean="78.57" data-sd="0.37">78.57 ± 0.37</td></tr><tr data-kind="model" class="is-model"><th scope="row">PointFISH (2D RNA-only)</th><td data-score="f1" data-mean="60.76" data-sd="0.01">60.76 ± 0.01</td><td data-score="auc" data-mean="70.28" data-sd="0.02">70.28 ± 0.02</td><td data-score="acc" data-mean="70.55" data-sd="0.15">70.55 ± 0.15</td></tr></tbody></table></div></div>
+<!-- END CORE RESULTS -->
+        <div class="score-notes"><p><strong>What the scores measure.</strong> Agreement with Bento-derived or CosMx compartment references. NIH/3T3 and U-2 OS inputs are curated using reference labels. These numbers do not establish independent biological accuracy.</p><p><strong>How selection changed.</strong> Archived runs used test files for validation and fitted thresholds on the supplied evaluation labels. Fresh runs use separate validation data. Historical settings and unequal comparator-search budgets remain limitations; old toolkit scores are excluded from this corrected ranking.</p></div>
+        <a class="result-download" href="data/benchmark-results.csv" download>Download all three datasets · CSV ↓</a>
+        <div class="ablation-summary">
+          <article><h3>Locality depends on the task.</h3><p>Relative to matched full attention, GPSNet changes macro-F1 by +3.86, +6.11, and −0.59 points. The Lung interval includes zero; K = 256 connects every other RNA in 46.2% of its test cells.</p></article>
+          <article><h3>Geometry and identity both matter.</h3><p>Boundary geometry raises U-2 OS macro-F1 to 78.11 ± 0.39%. Fixed-model gene-ID permutation lowers scores on every task. Spatial contributions coexist with learned identity dependence.</p></article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-white" id="scaling" data-nav-section="results" aria-labelledby="scaling-title">
+      <div class="page-shell">
+        <div class="editorial-grid">
+          <div><div class="eyebrow">Scaling</div><h2 id="scaling-title">Complete-model performance</h2></div>
+          <div class="editorial-copy"><p class="lead-copy">91.22 ms for the largest processed cell: 29,721 RNAs, without subsampling.</p><p>Sparse KNN plus grouped gene cross-attention gives a <strong>2.12× forward gain</strong> over full attention with the original decoder. This combines two optimizations. A100-SXM4-80GB, BF16, batch one, and cached neighbors.</p></div>
+        </div>
+        <figure class="paper-figure"><a href="img/updated-evidence.png" target="_blank" rel="noreferrer"><img src="img/updated-evidence.png" width="2400" height="1440" loading="lazy" alt="Updated results compare three-seed reference agreement, human-label agreement, strict gene holdout, and complete-model largest-cell latency." /></a><figcaption><strong>Complementary evidence.</strong> Classification bars show mean ± sample SD; runtime bars show warm forward medians on one matched input. <a href="img/updated-evidence.png" target="_blank" rel="noreferrer">View full figure ↗</a></figcaption></figure>
+        <div class="ablation-summary"><article><h3>Where the speedup comes from.</h3><p>With sparse encoding fixed, grouping reduces forward time from 139.72 to 91.22 ms (1.53×), training from 701.51 to 467.55 ms, and inference memory from 1.901 to 1.633 GB. With grouping fixed, sparse versus full encoding gives 1.61× forward speedup; training memory does not uniformly improve.</p></article><article><h3>Neighbor construction can dominate.</h3><p>Cached-input transfer plus forward takes 94.21 ms. Rebuilding exact KNN on one CPU thread raises this to 1,237.06 ms, removing the speed advantage. Disk I/O, normalization, checkpoint loading, and compilation are excluded. Small inputs retain SDPA when grouping overhead would dominate.</p></article></div>
+        <p class="protocol-note">Numerical checks retain existing checkpoints and thresholds. Sparse-encoder differences are at most 0.0245 macro-F1 points across the nine checkpoints; grouped-decoder checks cover the full test set for one checkpoint per dataset. These are implementation regressions, not new accuracy gains.</p>
+        <a class="result-download" href="data/runtime-results.csv" download>Download matched timing measurements · CSV ↓</a>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="site-footer">
+    <div class="page-shell footer-grid">
+      <div class="footer-project">
+        <a class="brand brand-footer" href="#top">
+          <svg class="brand-mark" viewBox="0 0 42 42" aria-hidden="true">
+            <circle cx="19" cy="23" r="15" fill="none" stroke="currentColor" stroke-width="1.5" />
+            <circle cx="23" cy="19" r="8" fill="var(--blue)" />
+            <circle cx="9" cy="29" r="5" fill="var(--gene-b)" />
+            <circle cx="34" cy="9" r="4" fill="var(--gene-c)" />
+          </svg>
+          <span>GPSNet</span>
+        </a>
+        <p>GPSNet: Locality-Aware Gene Queries for Scalable Subcellular Gene Spatial Pattern Classification</p>
+      </div>
+      <div class="footer-authors">
+        <span class="footer-label">Authors</span>
+        <p>
+          <a href="https://personal-page.wjh.app/" target="_blank" rel="noreferrer">Jinghao Wang</a>,
+          <a href="https://icecreamartist.github.io/" target="_blank" rel="noreferrer">Xilin Dang</a>,
+          <a href="https://scholar.google.com/citations?user=K-AjhSgAAAAJ" target="_blank" rel="noreferrer">Chang-Yu Hsieh</a>,
+          <a href="https://scholar.google.com/citations?user=BlSFT8UAAAAJ" target="_blank" rel="noreferrer">Chunbin Gu</a>,
+          <a href="https://appsrv.cse.cuhk.edu.hk/~pheng/index.php" target="_blank" rel="noreferrer">Pheng-Ann Heng</a>
+        </p>
+        <small>The Chinese University of Hong Kong · Zhejiang University</small>
+      </div>
+      <nav class="footer-links" aria-label="Project navigation">
+        <span class="footer-label">Project</span>
+        <a href="#overview">Overview</a>
+        <a href="#benchmark">Benchmark</a>
+        <a href="#validation">Validation</a>
+        <a href="#results">Results</a>
+        <a href="https://github.com/king159/GPSNet" target="_blank" rel="noreferrer">Code</a>
+      </nav>
+    </div>
+    <div class="page-shell footer-bottom">
+      <span>© 2026 GPSNet authors</span>
+      <a href="mailto:gchb4science@gmail.com">Contact</a>
+    </div>
+  </footer>
+</body>
+</html>

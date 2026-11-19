@@ -1,0 +1,5 @@
+method,heldout_genes,pairs,f1_mean_percent,f1_sd_percent,auc_mean_percent,auc_sd_percent,acc_mean_percent,acc_sd_percent
+GPSNet,192,291410,66.42,0.20,82.55,0.27,78.17,0.06
+Retrained spatial shuffle,192,291410,57.75,0.48,68.66,0.17,70.11,0.67
+PointFISH (2D RNA-only),192,291410,58.84,0.17,69.12,0.30,70.29,0.23
+Global class prior,192,291410,54.47,,50.00,,40.48,

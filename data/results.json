@@ -1,0 +1,1575 @@
+{
+  "schema_version": 1,
+  "seeds": [
+    42,
+    137,
+    2026
+  ],
+  "units": "Fractions for classification metrics; milliseconds and decimal GB for runtime.",
+  "sources": {
+    "core": {
+      "path": "outputs/rebuttal/summary/results.json",
+      "sha256": "2b5ce31c916f3897c447f16ee44e7fbb757756eb93682ee3a8eb89f38f7b27b7"
+    },
+    "human": {
+      "path": "outputs/rebuttal/manual_baselines/summary.json",
+      "sha256": "b9b59d6429a2491a5508ce780b86ec1127a940f75f0c6fa107b9735daa2491bc"
+    },
+    "heldout": {
+      "path": "outputs/rebuttal/heldout_gene/Lung/summary/results.json",
+      "sha256": "625cacf430e6ca6ceb5619b137d16fe3cb31702dbf00988c19ab01b76c49b0cb"
+    },
+    "runtime": {
+      "path": "outputs/rebuttal/grouped_cross_attention/summary.json",
+      "sha256": "aceb97f24d599b127aa65583017dba52dcbd11207758c1ef62c7b675c79acee9"
+    }
+  },
+  "core": {
+    "NIH3T3": {
+      "gene_only": {
+        "completed": 1,
+        "expected": 1,
+        "macro_f1": {
+          "mean": 0.5306409317423337,
+          "sd": null
+        },
+        "macro_auroc": {
+          "mean": 0.7387339784209495,
+          "sd": null
+        },
+        "accuracy": {
+          "mean": 0.6711985090318264,
+          "sd": null
+        },
+        "seeds": [
+          null
+        ]
+      },
+      "abundance": {
+        "completed": 3,
+        "expected": 3,
+        "macro_f1": {
+          "mean": 0.5396687138148527,
+          "sd": 0.0015010067832243264
+        },
+        "macro_auroc": {
+          "mean": 0.7606570101262217,
+          "sd": 0.0019214359511884355
+        },
+        "accuracy": {
+          "mean": 0.6883502182293161,
+          "sd": 0.006942044273375744
+        },
+        "seeds": [
+          42,
+          137,
+          2026
+        ]
+      },
+      "shuffle": {
+        "completed": 3,
+        "expected": 3,
+        "macro_f1": {
+          "mean": 0.5455633591516355,
+          "sd": 0.014530210204891834
+        },
+        "macro_auroc": {
+          "mean": 0.7779883849778777,
+          "sd": 0.018348193390040853
+        },
+        "accuracy": {
+          "mean": 0.6988156679091402,
+          "sd": 0.04213699200934187
+        },
+        "seeds": [
+          42,
+          137,
+          2026
+        ]
+      },
+      "gpsnet": {
+        "completed": 3,
+        "expected": 3,
+        "macro_f1": {
+          "mean": 0.7102834770821101,
+          "sd": 0.013628660172136223
+        },
+        "macro_auroc": {
+          "mean": 0.904949398053985,
+          "sd": 0.008246190042964271
+        },
+        "accuracy": {
+          "mean": 0.8418594093472236,
+          "sd": 0.007852286984272394
+        },
+        "seeds": [
+          42,
+          137,
+          2026
+        ]
+      },
+      "baseline": {
+        "completed": 3,
+        "expected": 3,
+        "macro_f1": {
+          "mean": 0.5037605280316977,
+          "sd": 0.034298989496228297
+        },
+        "macro_auroc": {
+          "mean": 0.733702667909068,
+          "sd": 0.008421473563416635
+        },
+        "accuracy": {
+          "mean": 0.6663560482971742,
+          "sd": 0.015830276725482914
+        },
+        "seeds": [
+          42,
+          137,
+          2026
+        ]
+      },
+      "full_attention": {
+        "completed": 3,
+        "expected": 3,
+        "macro_f1": {
+          "mean": 0.6717217504934273,
+          "sd": 0.0009040076338477246
+        },
+        "macro_auroc": {
+          "mean": 0.8840739230267506,
+          "sd": 0.003935201054377424
+        },
+        "accuracy": {
+          "mean": 0.8208767402593266,
+          "sd": 0.007930252959416633
+        },
+        "seeds": [
+          42,
+          137,
+          2026
+        ]
+      },
+      "pointfish": {
+        "completed": 3,
+        "expected": 3,
+        "macro_f1": {
+          "mean": 0.4154957467939792,
+          "sd": 0.0023487826473504985
+        },
+        "macro_auroc": {
+          "mean": 0.6213643137778676,
+          "sd": 0.0028778224983102858
+        },
+        "accuracy": {
+          "mean": 0.5196087801459109,
+          "sd": 0.02458532180982652
+        },
+        "seeds": [
+          42,
+          137,
+          2026
+        ]
+      }
+    },
+    "U2OS": {
+      "gene_only": {
+        "completed": 1,
+        "expected": 1,
+        "macro_f1": {
+          "mean": 0.5396632242080317,
+          "sd": null
+        },
+        "macro_auroc": {
+          "mean": 0.7935647667609375,
+          "sd": null
+        },
+        "accuracy": {
+          "mean": 0.7077176249328319,
+          "sd": null
+        },
+        "seeds": [
+          null
+        ]
+      },
+      "abundance": {
+        "completed": 3,
+        "expected": 3,
+        "macro_f1": {
+          "mean": 0.551390290331486,
+          "sd": 0.002187278203280465
+        },
+        "macro_auroc": {
+          "mean": 0.8065308343771934,
+          "sd": 0.0011759823115574694
+        },
+        "accuracy": {
+          "mean": 0.7396113200788106,
+          "sd": 0.007825118058385445
+        },
+        "seeds": [
+          42,
+          137,
+          2026
+        ]
+      },
+      "shuffle": {
+        "completed": 3,
+        "expected": 3,
+        "macro_f1": {
+          "mean": 0.5474301032729264,
+          "sd": 0.0013585572751030502
+        },
+        "macro_auroc": {
+          "mean": 0.7982613295994305,
+          "sd": 0.002126002336625789
+        },
+        "accuracy": {
+          "mean": 0.7539853125559736,
+          "sd": 0.015118973521060937
+        },
+        "seeds": [
+          42,
+          137,
+          2026
+        ]
+      },
+      "gpsnet": {
+        "completed": 3,
+        "expected": 3,
+        "macro_f1": {
+          "mean": 0.7286869086808885,
+          "sd": 0.007087671757059337
+        },
+        "macro_auroc": {
+          "mean": 0.9243438842886396,
+          "sd": 0.0032805325772553937
+        },
+        "accuracy": {
+          "mean": 0.8725931398889486,
+          "sd": 0.007508830772635978
+        },
+        "seeds": [
+          42,
+          137,
+          2026
+        ]
+      },
+      "baseline": {
+        "completed": 3,
+        "expected": 3,
+        "macro_f1": {
+          "mean": 0.7339330539386376,
+          "sd": 0.005923424008817997
+        },
+        "macro_auroc": {
+          "mean": 0.9225349947939865,
+          "sd": 0.0020538200019952647
+        },
+        "accuracy": {
+          "mean": 0.8775523911875336,
+          "sd": 0.002355918848373982
+        },
+        "seeds": [
+          42,
+          137,
+          2026
+        ]
+      },
+      "full_attention": {
+        "completed": 3,
+        "expected": 3,
+        "macro_f1": {
+          "mean": 0.6675401610625267,
+          "sd": 0.004784409426589606
+        },
+        "macro_auroc": {
+          "mean": 0.8858539973776224,
+          "sd": 0.0036914231958324706
+        },
+        "accuracy": {
+          "mean": 0.8259336378291241,
+          "sd": 0.0018626309274398032
+        },
+        "seeds": [
+          42,
+          137,
+          2026
+        ]
+      },
+      "boundary": {
+        "completed": 3,
+        "expected": 3,
+        "macro_f1": {
+          "mean": 0.7810941408104067,
+          "sd": 0.003912144714624379
+        },
+        "macro_auroc": {
+          "mean": 0.950861017581126,
+          "sd": 0.001944294606346719
+        },
+        "accuracy": {
+          "mean": 0.8993932473580513,
+          "sd": 0.0030678171188082666
+        },
+        "seeds": [
+          42,
+          137,
+          2026
+        ]
+      },
+      "pointfish": {
+        "completed": 3,
+        "expected": 3,
+        "macro_f1": {
+          "mean": 0.43583724167796234,
+          "sd": 0.0030145673115130984
+        },
+        "macro_auroc": {
+          "mean": 0.6481088796135541,
+          "sd": 0.009458520065466538
+        },
+        "accuracy": {
+          "mean": 0.5553353931578004,
+          "sd": 0.010236723642057566
+        },
+        "seeds": [
+          42,
+          137,
+          2026
+        ]
+      }
+    },
+    "Lung": {
+      "gene_only": {
+        "completed": 1,
+        "expected": 1,
+        "macro_f1": {
+          "mean": 0.5696192762720415,
+          "sd": null
+        },
+        "macro_auroc": {
+          "mean": 0.6174233882677472,
+          "sd": null
+        },
+        "accuracy": {
+          "mean": 0.6345915620472249,
+          "sd": null
+        },
+        "seeds": [
+          null
+        ]
+      },
+      "abundance": {
+        "completed": 3,
+        "expected": 3,
+        "macro_f1": {
+          "mean": 0.5995803546171667,
+          "sd": 0.0005787492127428522
+        },
+        "macro_auroc": {
+          "mean": 0.6788491561483198,
+          "sd": 0.001057527156818494
+        },
+        "accuracy": {
+          "mean": 0.6816294880555103,
+          "sd": 0.0029583063418244125
+        },
+        "seeds": [
+          42,
+          137,
+          2026
+        ]
+      },
+      "shuffle": {
+        "completed": 3,
+        "expected": 3,
+        "macro_f1": {
+          "mean": 0.6136955639250972,
+          "sd": 0.0016372160369030938
+        },
+        "macro_auroc": {
+          "mean": 0.720711607744743,
+          "sd": 0.0016890720881650976
+        },
+        "accuracy": {
+          "mean": 0.701120727480566,
+          "sd": 0.001141761637892953
+        },
+        "seeds": [
+          42,
+          137,
+          2026
+        ]
+      },
+      "gpsnet": {
+        "completed": 3,
+        "expected": 3,
+        "macro_f1": {
+          "mean": 0.6827924413772611,
+          "sd": 0.01258632781632007
+        },
+        "macro_auroc": {
+          "mean": 0.8337489411752581,
+          "sd": 0.013406821159427592
+        },
+        "accuracy": {
+          "mean": 0.77948673670678,
+          "sd": 0.009575485289628536
+        },
+        "seeds": [
+          42,
+          137,
+          2026
+        ]
+      },
+      "baseline": {
+        "completed": 3,
+        "expected": 3,
+        "macro_f1": {
+          "mean": 0.6724974166024668,
+          "sd": 0.002963964196342063
+        },
+        "macro_auroc": {
+          "mean": 0.8213023127391043,
+          "sd": 0.0037328713741568097
+        },
+        "accuracy": {
+          "mean": 0.7726590167046189,
+          "sd": 0.0018214920656673959
+        },
+        "seeds": [
+          42,
+          137,
+          2026
+        ]
+      },
+      "full_attention": {
+        "completed": 3,
+        "expected": 3,
+        "macro_f1": {
+          "mean": 0.6887065521006871,
+          "sd": 0.002093176724359749
+        },
+        "macro_auroc": {
+          "mean": 0.8410749714446336,
+          "sd": 0.002260903382944301
+        },
+        "accuracy": {
+          "mean": 0.7857339577323103,
+          "sd": 0.0037348457058632
+        },
+        "seeds": [
+          42,
+          137,
+          2026
+        ]
+      },
+      "pointfish": {
+        "completed": 3,
+        "expected": 3,
+        "macro_f1": {
+          "mean": 0.6076241928307115,
+          "sd": 0.00011284716311696056
+        },
+        "macro_auroc": {
+          "mean": 0.7027540555481027,
+          "sd": 0.0002301234743181484
+        },
+        "accuracy": {
+          "mean": 0.7055219993331588,
+          "sd": 0.0015177297229879117
+        },
+        "seeds": [
+          42,
+          137,
+          2026
+        ]
+      }
+    }
+  },
+  "paired": [
+    {
+      "dataset": "NIH3T3",
+      "comparator": "gene_only",
+      "paired_seeds": [
+        42,
+        137,
+        2026
+      ],
+      "difference_per_seed": [
+        0.1940034627331494,
+        0.17803554309336478,
+        0.16688863019281508
+      ],
+      "mean_difference": 0.17964254533977642,
+      "seed_sd": 0.013628660172136223,
+      "test_cells": 19,
+      "test_fovs": 2,
+      "bootstrap_replicates": 2000,
+      "cells_within_observed_fovs_ci95": [
+        0.1462060371929247,
+        0.21173844644885206
+      ],
+      "fovs_then_cells_ci95": [
+        0.11451367321785695,
+        0.21043076031354754
+      ],
+      "leave_one_fov_out_difference": {
+        "1": 0.1556232889531859,
+        "15": 0.19010613466798887
+      },
+      "scope": "Paired training seeds and clustered test sampling; only 2/3/7 FOVs. Intervals do not establish cross-platform or population-level biological generalization."
+    },
+    {
+      "dataset": "NIH3T3",
+      "comparator": "abundance",
+      "paired_seeds": [
+        42,
+        137,
+        2026
+      ],
+      "difference_per_seed": [
+        0.1842778296082791,
+        0.17073064953590977,
+        0.15683581065758379
+      ],
+      "mean_difference": 0.17061476326725755,
+      "seed_sd": 0.013721376506860629,
+      "test_cells": 19,
+      "test_fovs": 2,
+      "bootstrap_replicates": 2000,
+      "cells_within_observed_fovs_ci95": [
+        0.13830749294957215,
+        0.20167165730850095
+      ],
+      "fovs_then_cells_ci95": [
+        0.116896792548618,
+        0.2030941689592221
+      ],
+      "leave_one_fov_out_difference": {
+        "1": 0.15814187560094248,
+        "15": 0.1761999135349529
+      },
+      "scope": "Paired training seeds and clustered test sampling; only 2/3/7 FOVs. Intervals do not establish cross-platform or population-level biological generalization."
+    },
+    {
+      "dataset": "NIH3T3",
+      "comparator": "shuffle",
+      "paired_seeds": [
+        42,
+        137,
+        2026
+      ],
+      "difference_per_seed": [
+        0.16874800841135584,
+        0.15683199074989707,
+        0.16858035463017118
+      ],
+      "mean_difference": 0.1647201179304747,
+      "seed_sd": 0.006831832825846376,
+      "test_cells": 19,
+      "test_fovs": 2,
+      "bootstrap_replicates": 2000,
+      "cells_within_observed_fovs_ci95": [
+        0.1335453559355986,
+        0.19467906001204943
+      ],
+      "fovs_then_cells_ci95": [
+        0.12601104628463627,
+        0.19585439983396802
+      ],
+      "leave_one_fov_out_difference": {
+        "1": 0.15203570907823497,
+        "15": 0.17306182894430835
+      },
+      "scope": "Paired training seeds and clustered test sampling; only 2/3/7 FOVs. Intervals do not establish cross-platform or population-level biological generalization."
+    },
+    {
+      "dataset": "NIH3T3",
+      "comparator": "baseline",
+      "paired_seeds": [
+        42,
+        137,
+        2026
+      ],
+      "difference_per_seed": [
+        0.20242010723463744,
+        0.18380416352219398,
+        0.2333445763944061
+      ],
+      "mean_difference": 0.2065229490504125,
+      "seed_sd": 0.025023750920101173,
+      "test_cells": 19,
+      "test_fovs": 2,
+      "bootstrap_replicates": 2000,
+      "cells_within_observed_fovs_ci95": [
+        0.1649453541993433,
+        0.263017768425246
+      ],
+      "fovs_then_cells_ci95": [
+        0.15223453277495483,
+        0.2602445303219495
+      ],
+      "leave_one_fov_out_difference": {
+        "1": 0.2010027614774003,
+        "15": 0.21181175305336963
+      },
+      "scope": "Paired training seeds and clustered test sampling; only 2/3/7 FOVs. Intervals do not establish cross-platform or population-level biological generalization."
+    },
+    {
+      "dataset": "NIH3T3",
+      "comparator": "full_attention",
+      "paired_seeds": [
+        42,
+        137,
+        2026
+      ],
+      "difference_per_seed": [
+        0.05396599710219718,
+        0.03646116365091123,
+        0.025258019012940003
+      ],
+      "mean_difference": 0.03856172658868281,
+      "seed_sd": 0.01446880350910096,
+      "test_cells": 19,
+      "test_fovs": 2,
+      "bootstrap_replicates": 2000,
+      "cells_within_observed_fovs_ci95": [
+        0.006679561080882046,
+        0.06494388439750232
+      ],
+      "fovs_then_cells_ci95": [
+        0.00686011656191829,
+        0.0883952147773263
+      ],
+      "leave_one_fov_out_difference": {
+        "1": 0.051630206088905194,
+        "15": 0.03470260652790499
+      },
+      "scope": "Paired training seeds and clustered test sampling; only 2/3/7 FOVs. Intervals do not establish cross-platform or population-level biological generalization."
+    },
+    {
+      "dataset": "NIH3T3",
+      "comparator": "pointfish",
+      "paired_seeds": [
+        42,
+        137,
+        2026
+      ],
+      "difference_per_seed": [
+        0.30912765885268834,
+        0.2908425101437539,
+        0.2843930218679506
+      ],
+      "mean_difference": 0.294787730288131,
+      "seed_sd": 0.01283059383592153,
+      "test_cells": 19,
+      "test_fovs": 2,
+      "bootstrap_replicates": 2000,
+      "cells_within_observed_fovs_ci95": [
+        0.2619695163477675,
+        0.3208279973067476
+      ],
+      "fovs_then_cells_ci95": [
+        0.24131480048160805,
+        0.3198387065734307
+      ],
+      "leave_one_fov_out_difference": {
+        "1": 0.27375600447042364,
+        "15": 0.30312764405853504
+      },
+      "scope": "Paired training seeds and clustered test sampling; only 2/3/7 FOVs. Intervals do not establish cross-platform or population-level biological generalization."
+    },
+    {
+      "dataset": "U2OS",
+      "comparator": "gene_only",
+      "paired_seeds": [
+        42,
+        137,
+        2026
+      ],
+      "difference_per_seed": [
+        0.19421156867654876,
+        0.1809480014018816,
+        0.19191148334013985
+      ],
+      "mean_difference": 0.18902368447285675,
+      "seed_sd": 0.007087671757059337,
+      "test_cells": 100,
+      "test_fovs": 7,
+      "bootstrap_replicates": 2000,
+      "cells_within_observed_fovs_ci95": [
+        0.17290605783457438,
+        0.20444058821597752
+      ],
+      "fovs_then_cells_ci95": [
+        0.16357363025632338,
+        0.21102876550425345
+      ],
+      "leave_one_fov_out_difference": {
+        "12": 0.18208563121759377,
+        "18": 0.1938727622558795,
+        "22": 0.18993829933028739,
+        "45": 0.19069482601828744,
+        "49": 0.1858803134352598,
+        "67": 0.18721819869614073,
+        "9": 0.19326424010882148
+      },
+      "scope": "Paired training seeds and clustered test sampling; only 2/3/7 FOVs. Intervals do not establish cross-platform or population-level biological generalization."
+    },
+    {
+      "dataset": "U2OS",
+      "comparator": "abundance",
+      "paired_seeds": [
+        42,
+        137,
+        2026
+      ],
+      "difference_per_seed": [
+        0.18047220141586362,
+        0.17154889106657034,
+        0.17986876256577344
+      ],
+      "mean_difference": 0.17729661834940247,
+      "seed_sd": 0.004986813742241546,
+      "test_cells": 100,
+      "test_fovs": 7,
+      "bootstrap_replicates": 2000,
+      "cells_within_observed_fovs_ci95": [
+        0.1633025818009053,
+        0.19157378542607212
+      ],
+      "fovs_then_cells_ci95": [
+        0.15552591619156983,
+        0.1983705320970148
+      ],
+      "leave_one_fov_out_difference": {
+        "12": 0.17102170098346536,
+        "18": 0.18195520978547197,
+        "22": 0.17887143466829594,
+        "45": 0.1770863515692895,
+        "49": 0.1756916452778927,
+        "67": 0.1750216634000147,
+        "9": 0.18158479596778307
+      },
+      "scope": "Paired training seeds and clustered test sampling; only 2/3/7 FOVs. Intervals do not establish cross-platform or population-level biological generalization."
+    },
+    {
+      "dataset": "U2OS",
+      "comparator": "shuffle",
+      "paired_seeds": [
+        42,
+        137,
+        2026
+      ],
+      "difference_per_seed": [
+        0.1854455596238802,
+        0.17263331809302906,
+        0.18569153850697695
+      ],
+      "mean_difference": 0.18125680540796207,
+      "seed_sd": 0.007469171741621709,
+      "test_cells": 100,
+      "test_fovs": 7,
+      "bootstrap_replicates": 2000,
+      "cells_within_observed_fovs_ci95": [
+        0.1670932094929344,
+        0.19630837034434306
+      ],
+      "fovs_then_cells_ci95": [
+        0.16103049059204944,
+        0.20164336511843473
+      ],
+      "leave_one_fov_out_difference": {
+        "12": 0.17647921033192693,
+        "18": 0.1852329548726951,
+        "22": 0.18220754637861977,
+        "45": 0.18212840538610442,
+        "49": 0.17967615487169908,
+        "67": 0.17819281062208528,
+        "9": 0.18540042447359106
+      },
+      "scope": "Paired training seeds and clustered test sampling; only 2/3/7 FOVs. Intervals do not establish cross-platform or population-level biological generalization."
+    },
+    {
+      "dataset": "U2OS",
+      "comparator": "baseline",
+      "paired_seeds": [
+        42,
+        137,
+        2026
+      ],
+      "difference_per_seed": [
+        0.006772924225771471,
+        -0.017034292561640907,
+        -0.005477067437377858
+      ],
+      "mean_difference": -0.005246145257749098,
+      "seed_sd": 0.011905288177129348,
+      "test_cells": 100,
+      "test_fovs": 7,
+      "bootstrap_replicates": 2000,
+      "cells_within_observed_fovs_ci95": [
+        -0.023887808549529866,
+        0.011746269628247374
+      ],
+      "fovs_then_cells_ci95": [
+        -0.026165008709841026,
+        0.014266673712469435
+      ],
+      "leave_one_fov_out_difference": {
+        "12": -0.00502638044382379,
+        "18": -0.0019345598291344857,
+        "22": -0.008931021792969082,
+        "45": -0.0053988028933674714,
+        "49": -0.005180362752291205,
+        "67": -0.007354762574815117,
+        "9": -0.0024613234885046964
+      },
+      "scope": "Paired training seeds and clustered test sampling; only 2/3/7 FOVs. Intervals do not establish cross-platform or population-level biological generalization."
+    },
+    {
+      "dataset": "U2OS",
+      "comparator": "full_attention",
+      "paired_seeds": [
+        42,
+        137,
+        2026
+      ],
+      "difference_per_seed": [
+        0.06977687452555081,
+        0.05509210800212472,
+        0.05857126032741
+      ],
+      "mean_difference": 0.06114674761836184,
+      "seed_sd": 0.007673685102431216,
+      "test_cells": 100,
+      "test_fovs": 7,
+      "bootstrap_replicates": 2000,
+      "cells_within_observed_fovs_ci95": [
+        0.050700154505083236,
+        0.07373718912713373
+      ],
+      "fovs_then_cells_ci95": [
+        0.045328715717442396,
+        0.07685891954699822
+      ],
+      "leave_one_fov_out_difference": {
+        "12": 0.05666940987634087,
+        "18": 0.06384951222870854,
+        "22": 0.061191550736493926,
+        "45": 0.06293669187176847,
+        "49": 0.06182804959020257,
+        "67": 0.060729580851014354,
+        "9": 0.060902209853006796
+      },
+      "scope": "Paired training seeds and clustered test sampling; only 2/3/7 FOVs. Intervals do not establish cross-platform or population-level biological generalization."
+    },
+    {
+      "dataset": "U2OS",
+      "comparator": "boundary",
+      "paired_seeds": [
+        42,
+        137,
+        2026
+      ],
+      "difference_per_seed": [
+        -0.051516024176207376,
+        -0.05954238756032182,
+        -0.04616328465202568
+      ],
+      "mean_difference": -0.05240723212951829,
+      "seed_sd": 0.0067339280787463126,
+      "test_cells": 100,
+      "test_fovs": 7,
+      "bootstrap_replicates": 2000,
+      "cells_within_observed_fovs_ci95": [
+        -0.06495752972299536,
+        -0.038921078413813044
+      ],
+      "fovs_then_cells_ci95": [
+        -0.06964385979058085,
+        -0.036535462726735614
+      ],
+      "leave_one_fov_out_difference": {
+        "12": -0.054615562301266296,
+        "18": -0.05056458326161247,
+        "22": -0.05309248966572425,
+        "45": -0.05065150611096377,
+        "49": -0.05640120592809872,
+        "67": -0.051543741228054864,
+        "9": -0.04993840542505864
+      },
+      "scope": "Paired training seeds and clustered test sampling; only 2/3/7 FOVs. Intervals do not establish cross-platform or population-level biological generalization."
+    },
+    {
+      "dataset": "U2OS",
+      "comparator": "pointfish",
+      "paired_seeds": [
+        42,
+        137,
+        2026
+      ],
+      "difference_per_seed": [
+        0.3009530437936502,
+        0.2849632176950428,
+        0.2926327395200853
+      ],
+      "mean_difference": 0.2928496670029261,
+      "seed_sd": 0.007997119970060172,
+      "test_cells": 100,
+      "test_fovs": 7,
+      "bootstrap_replicates": 2000,
+      "cells_within_observed_fovs_ci95": [
+        0.27653635659836906,
+        0.3091638830570225
+      ],
+      "fovs_then_cells_ci95": [
+        0.26799759126661,
+        0.31441015183778614
+      ],
+      "leave_one_fov_out_difference": {
+        "12": 0.28962065417880295,
+        "18": 0.29935283721369155,
+        "22": 0.292882465044947,
+        "45": 0.2952367261337662,
+        "49": 0.28889199212806654,
+        "67": 0.289180269795027,
+        "9": 0.2944933639869784
+      },
+      "scope": "Paired training seeds and clustered test sampling; only 2/3/7 FOVs. Intervals do not establish cross-platform or population-level biological generalization."
+    },
+    {
+      "dataset": "Lung",
+      "comparator": "gene_only",
+      "paired_seeds": [
+        42,
+        137,
+        2026
+      ],
+      "difference_per_seed": [
+        0.12167643861851851,
+        0.1191287024221519,
+        0.09871435427498876
+      ],
+      "mean_difference": 0.11317316510521973,
+      "seed_sd": 0.01258632781632007,
+      "test_cells": 10876,
+      "test_fovs": 3,
+      "bootstrap_replicates": 2000,
+      "cells_within_observed_fovs_ci95": [
+        0.09889000853031805,
+        0.12199160057096317
+      ],
+      "fovs_then_cells_ci95": [
+        0.04988581495161507,
+        0.14958575003851513
+      ],
+      "leave_one_fov_out_difference": {
+        "10": 0.1019782566225685,
+        "16": 0.1431415374243683,
+        "28": 0.09293719423852016
+      },
+      "scope": "Paired training seeds and clustered test sampling; only 2/3/7 FOVs. Intervals do not establish cross-platform or population-level biological generalization."
+    },
+    {
+      "dataset": "Lung",
+      "comparator": "abundance",
+      "paired_seeds": [
+        42,
+        137,
+        2026
+      ],
+      "difference_per_seed": [
+        0.092383068866425,
+        0.08880979943749945,
+        0.06844339197635874
+      ],
+      "mean_difference": 0.0832120867600944,
+      "seed_sd": 0.012914248828881961,
+      "test_cells": 10876,
+      "test_fovs": 3,
+      "bootstrap_replicates": 2000,
+      "cells_within_observed_fovs_ci95": [
+        0.06866339473237935,
+        0.0925009303424424
+      ],
+      "fovs_then_cells_ci95": [
+        0.028562030052597092,
+        0.11729393440689447
+      ],
+      "leave_one_fov_out_difference": {
+        "10": 0.0736274314972634,
+        "16": 0.11077839451011391,
+        "28": 0.06442870286894131
+      },
+      "scope": "Paired training seeds and clustered test sampling; only 2/3/7 FOVs. Intervals do not establish cross-platform or population-level biological generalization."
+    },
+    {
+      "dataset": "Lung",
+      "comparator": "shuffle",
+      "paired_seeds": [
+        42,
+        137,
+        2026
+      ],
+      "difference_per_seed": [
+        0.0793193088175288,
+        0.07351177155736577,
+        0.054459551981597465
+      ],
+      "mean_difference": 0.06909687745216402,
+      "seed_sd": 0.013004627828412376,
+      "test_cells": 10876,
+      "test_fovs": 3,
+      "bootstrap_replicates": 2000,
+      "cells_within_observed_fovs_ci95": [
+        0.05471918293954517,
+        0.07906855604496496
+      ],
+      "fovs_then_cells_ci95": [
+        0.03412443365463061,
+        0.0907754142006151
+      ],
+      "leave_one_fov_out_difference": {
+        "10": 0.06210236345625442,
+        "16": 0.0853468747131882,
+        "28": 0.05934313223040814
+      },
+      "scope": "Paired training seeds and clustered test sampling; only 2/3/7 FOVs. Intervals do not establish cross-platform or population-level biological generalization."
+    },
+    {
+      "dataset": "Lung",
+      "comparator": "baseline",
+      "paired_seeds": [
+        42,
+        137,
+        2026
+      ],
+      "difference_per_seed": [
+        0.016022460017528495,
+        0.0193722993198171,
+        -0.004509685012962339
+      ],
+      "mean_difference": 0.010295024774794418,
+      "seed_sd": 0.012930194498249626,
+      "test_cells": 10876,
+      "test_fovs": 3,
+      "bootstrap_replicates": 2000,
+      "cells_within_observed_fovs_ci95": [
+        -0.004331496662186027,
+        0.019110495475285403
+      ],
+      "fovs_then_cells_ci95": [
+        -0.003471921644016873,
+        0.022319130294962828
+      ],
+      "leave_one_fov_out_difference": {
+        "10": 0.012627276552569233,
+        "16": 0.008460202068011754,
+        "28": 0.009541546922760435
+      },
+      "scope": "Paired training seeds and clustered test sampling; only 2/3/7 FOVs. Intervals do not establish cross-platform or population-level biological generalization."
+    },
+    {
+      "dataset": "Lung",
+      "comparator": "full_attention",
+      "paired_seeds": [
+        42,
+        137,
+        2026
+      ],
+      "difference_per_seed": [
+        0.0023547894326665375,
+        -0.001924699149606246,
+        -0.018172422453337833
+      ],
+      "mean_difference": -0.005914110723425847,
+      "seed_sd": 0.010829504166037526,
+      "test_cells": 10876,
+      "test_fovs": 3,
+      "bootstrap_replicates": 2000,
+      "cells_within_observed_fovs_ci95": [
+        -0.018026117828989215,
+        0.0023495069953424178
+      ],
+      "fovs_then_cells_ci95": [
+        -0.017405817226439847,
+        0.002196760689555879
+      ],
+      "leave_one_fov_out_difference": {
+        "10": -0.006223404680322305,
+        "16": -0.004214477237077389,
+        "28": -0.0074057718089809805
+      },
+      "scope": "Paired training seeds and clustered test sampling; only 2/3/7 FOVs. Intervals do not establish cross-platform or population-level biological generalization."
+    },
+    {
+      "dataset": "Lung",
+      "comparator": "pointfish",
+      "paired_seeds": [
+        42,
+        137,
+        2026
+      ],
+      "difference_per_seed": [
+        0.08355801153199316,
+        0.08112512450289067,
+        0.060821609604765126
+      ],
+      "mean_difference": 0.07516824854654965,
+      "seed_sd": 0.012483960570209276,
+      "test_cells": 10876,
+      "test_fovs": 3,
+      "bootstrap_replicates": 2000,
+      "cells_within_observed_fovs_ci95": [
+        0.06098632721616011,
+        0.08392166859457856
+      ],
+      "fovs_then_cells_ci95": [
+        0.004053813164858193,
+        0.11768420550352035
+      ],
+      "leave_one_fov_out_difference": {
+        "10": 0.06410152231359949,
+        "16": 0.10967330184157675,
+        "28": 0.050214272432561935
+      },
+      "scope": "Paired training seeds and clustered test sampling; only 2/3/7 FOVs. Intervals do not establish cross-platform or population-level biological generalization."
+    }
+  ],
+  "human": {
+    "NIH3T3": {
+      "pairs": 137,
+      "cells": 14,
+      "methods": {
+        "GPSNet": {
+          "f1_per_seed": [
+            0.39431372549019605,
+            0.37081575890946883,
+            0.4737953649531019
+          ],
+          "mean": 0.4129749497842556,
+          "sample_sd": 0.05396647833924655
+        },
+        "Gene prior": {
+          "f1_per_seed": [
+            0.37077046391415297
+          ],
+          "mean": 0.37077046391415297,
+          "sample_sd": null
+        },
+        "Stored references": {
+          "f1_per_seed": [
+            0.3810632214909915
+          ],
+          "mean": 0.3810632214909915,
+          "sample_sd": null
+        },
+        "Set Transformer": {
+          "f1_per_seed": [
+            0.3729574147775991,
+            0.38615567439096854,
+            0.3758130429205175
+          ],
+          "mean": 0.3783087106963617,
+          "sample_sd": 0.0069440465465760845
+        },
+        "PTv3": {
+          "f1_per_seed": [
+            0.4705149610440972,
+            0.5259596015342587,
+            0.41095333478596063
+          ],
+          "mean": 0.4691426324547721,
+          "sample_sd": 0.05751541369200939
+        },
+        "PointFISH adaptation": {
+          "f1_per_seed": [
+            0.2792111852111852,
+            0.2848007885199334,
+            0.30456434249723424
+          ],
+          "mean": 0.2895254387427843,
+          "sample_sd": 0.013320562521492814
+        }
+      }
+    },
+    "U2OS": {
+      "pairs": 214,
+      "cells": 15,
+      "methods": {
+        "GPSNet": {
+          "f1_per_seed": [
+            0.3648022256139085,
+            0.42557563209737115,
+            0.3736159689836405
+          ],
+          "mean": 0.38799794223164,
+          "sample_sd": 0.032840258826335025
+        },
+        "Gene prior": {
+          "f1_per_seed": [
+            0.3026396538969073
+          ],
+          "mean": 0.3026396538969073,
+          "sample_sd": null
+        },
+        "Stored references": {
+          "f1_per_seed": [
+            0.393073593073593
+          ],
+          "mean": 0.393073593073593,
+          "sample_sd": null
+        },
+        "Set Transformer": {
+          "f1_per_seed": [
+            0.30359844414653203,
+            0.2765921289071736,
+            0.27209644958263995
+          ],
+          "mean": 0.2840956742121152,
+          "sample_sd": 0.017038817725515895
+        },
+        "PTv3": {
+          "f1_per_seed": [
+            0.41556440782232695,
+            0.3902847252600947,
+            0.36580083024767157
+          ],
+          "mean": 0.39054998777669775,
+          "sample_sd": 0.024882849242183296
+        },
+        "PointFISH adaptation": {
+          "f1_per_seed": [
+            0.25549309853922286,
+            0.25233488912491714,
+            0.24007495772201654
+          ],
+          "mean": 0.2493009817953855,
+          "sample_sd": 0.008144520355916623
+        }
+      }
+    }
+  },
+  "heldout": {
+    "test_heldout_counts": {
+      "genes": 192,
+      "pairs": 291410,
+      "cells": 10825,
+      "fovs": 3
+    },
+    "metrics": {
+      "gpsnet": {
+        "fits": 3,
+        "heldout": {
+          "macro_f1": {
+            "mean": 0.6642227232869123,
+            "sd": 0.0019666503287985456
+          },
+          "macro_auroc": {
+            "mean": 0.8255283326035051,
+            "sd": 0.0026724435668009703
+          },
+          "accuracy": {
+            "mean": 0.7817248702667872,
+            "sd": 0.0005528902210880469
+          },
+          "class_f1": [
+            0.8441615456292783,
+            0.42069540363469876,
+            0.72781122059676
+          ],
+          "n_pairs": 291410
+        },
+        "seen": {
+          "macro_f1": {
+            "mean": 0.6846926655477202,
+            "sd": 0.0018126373209567028
+          },
+          "macro_auroc": {
+            "mean": 0.8356501678620822,
+            "sd": 0.0025679433643781666
+          },
+          "accuracy": {
+            "mean": 0.7821423781592346,
+            "sd": 0.0006049372388514625
+          },
+          "class_f1": [
+            0.8464519383698113,
+            0.46474516467775434,
+            0.7428808935955953
+          ],
+          "n_pairs": 1187203
+        }
+      },
+      "shuffle": {
+        "fits": 3,
+        "heldout": {
+          "macro_f1": {
+            "mean": 0.5774785787267218,
+            "sd": 0.004843632704777692
+          },
+          "macro_auroc": {
+            "mean": 0.6866314666693514,
+            "sd": 0.0017036833028641687
+          },
+          "accuracy": {
+            "mean": 0.7010794260854314,
+            "sd": 0.006704424991070658
+          },
+          "class_f1": [
+            0.782804999350604,
+            0.36190790003215295,
+            0.5877228367974089
+          ],
+          "n_pairs": 291410
+        },
+        "seen": {
+          "macro_f1": {
+            "mean": 0.6157073771331136,
+            "sd": 0.0010060485516160018
+          },
+          "macro_auroc": {
+            "mean": 0.7169799305571178,
+            "sd": 0.0013540364505057495
+          },
+          "accuracy": {
+            "mean": 0.6980752238665165,
+            "sd": 0.006423953915632481
+          },
+          "class_f1": [
+            0.7847824127624805,
+            0.4318600067729738,
+            0.6304797118638868
+          ],
+          "n_pairs": 1187203
+        }
+      },
+      "pointfish": {
+        "fits": 3,
+        "heldout": {
+          "macro_f1": {
+            "mean": 0.5884300853772274,
+            "sd": 0.00171831020027198
+          },
+          "macro_auroc": {
+            "mean": 0.6912148225838116,
+            "sd": 0.0030484471896033674
+          },
+          "accuracy": {
+            "mean": 0.7029019823158665,
+            "sd": 0.002278680221897015
+          },
+          "class_f1": [
+            0.7913255327859074,
+            0.3477868614577939,
+            0.6261778618879807
+          ],
+          "n_pairs": 291410
+        },
+        "seen": {
+          "macro_f1": {
+            "mean": 0.6111723758828367,
+            "sd": 0.0014652508452318354
+          },
+          "macro_auroc": {
+            "mean": 0.7036552991319849,
+            "sd": 0.002963816371556376
+          },
+          "accuracy": {
+            "mean": 0.7051452494270615,
+            "sd": 0.0021702685159994245
+          },
+          "class_f1": [
+            0.7916617622307912,
+            0.4006200516146336,
+            0.6412353138030856
+          ],
+          "n_pairs": 1187203
+        }
+      },
+      "global_prior": {
+        "fits": 1,
+        "heldout": {
+          "macro_f1": {
+            "mean": 0.544713863084371,
+            "sd": null
+          },
+          "macro_auroc": {
+            "mean": 0.5,
+            "sd": null
+          },
+          "accuracy": {
+            "mean": 0.4047721995355913,
+            "sd": null
+          },
+          "class_f1": [
+            0.7805556776073934,
+            0.2523561496781003,
+            0.6012297619676191
+          ],
+          "n_pairs": 291410
+        },
+        "seen": {
+          "macro_f1": {
+            "mean": 0.5559640123717303,
+            "sd": null
+          },
+          "macro_auroc": {
+            "mean": 0.5,
+            "sd": null
+          },
+          "accuracy": {
+            "mean": 0.41404264196322504,
+            "sd": null
+          },
+          "class_f1": [
+            0.7814666805571451,
+            0.2721112296476554,
+            0.6143141269103906
+          ],
+          "n_pairs": 1187203
+        }
+      }
+    },
+    "comparisons": [
+      {
+        "comparator": "shuffle",
+        "difference_per_seed": [
+          0.09426772042372922,
+          0.0810346430349862,
+          0.08493007022185606
+        ],
+        "mean_difference": 0.08674414456019049,
+        "seed_sd": 0.0068004950976284124,
+        "fovs_then_cells_ci95": [
+          0.04844101025303982,
+          0.11171424166626087
+        ],
+        "bootstrap_replicates": 2000,
+        "test_fovs": 3,
+        "scope": "Descriptive paired seed/FOV/cell resampling conditional on one fixed gene partition and three existing test FOVs; no gene-partition or cross-platform uncertainty."
+      },
+      {
+        "comparator": "pointfish",
+        "difference_per_seed": [
+          0.07744787896692817,
+          0.07591719325701152,
+          0.07401284150511522
+        ],
+        "mean_difference": 0.07579263790968498,
+        "seed_sd": 0.0017209027040844922,
+        "fovs_then_cells_ci95": [
+          0.00569077341374031,
+          0.11582052344920318
+        ],
+        "bootstrap_replicates": 2000,
+        "test_fovs": 3,
+        "scope": "Descriptive paired seed/FOV/cell resampling conditional on one fixed gene partition and three existing test FOVs; no gene-partition or cross-platform uncertainty."
+      },
+      {
+        "comparator": "global_prior",
+        "difference_per_seed": [
+          0.12162222735310624,
+          0.1177324732293592,
+          0.11917188002515866
+        ],
+        "mean_difference": 0.11950886020254137,
+        "seed_sd": 0.0019666503287985456,
+        "fovs_then_cells_ci95": [
+          0.04097700638231812,
+          0.16164635031621596
+        ],
+        "bootstrap_replicates": 2000,
+        "test_fovs": 3,
+        "scope": "Descriptive paired seed/FOV/cell resampling conditional on one fixed gene partition and three existing test FOVs; no gene-partition or cross-platform uncertainty."
+      }
+    ]
+  },
+  "runtime": {
+    "cell": {
+      "dataset": "NIH3T3",
+      "split": "train",
+      "cell_id": "3-10",
+      "index": 82,
+      "fov": "10",
+      "rnas": 29721,
+      "present_genes": 1764,
+      "cells_scanned": 135,
+      "spot_file": "kongzhuan/NIH3T3_train/NIH3T3_train_spots_3-10.parquet"
+    },
+    "gpu": "NVIDIA A100-SXM4-80GB",
+    "rows": {
+      "full_dense": {
+        "encoder": "full",
+        "decoder": "dense",
+        "forward_ms": 193.78466796875,
+        "encoder_ms": 128.35020446777344,
+        "decoder_ms": 63.184383392333984,
+        "inference_peak_gb": 1.864731648,
+        "training_step_ms": 899.3827819824219,
+        "training_peak_gb": 4.74019328,
+        "cached_input_ms": 195.00138005241752,
+        "online_knn_ms": 195.14391431584954
+      },
+      "sparse_dense": {
+        "encoder": "sparse",
+        "decoder": "dense",
+        "forward_ms": 139.71763610839844,
+        "encoder_ms": 74.18985366821289,
+        "decoder_ms": 63.201791763305664,
+        "inference_peak_gb": 1.9008768,
+        "training_step_ms": 701.5116577148438,
+        "training_peak_gb": 4.804768256,
+        "cached_input_ms": 142.64226029627025,
+        "online_knn_ms": 1282.5807048939168
+      },
+      "full_auto": {
+        "encoder": "full",
+        "decoder": "grouped",
+        "forward_ms": 146.90764617919922,
+        "encoder_ms": 129.90668487548828,
+        "decoder_ms": 15.94982385635376,
+        "inference_peak_gb": 1.601417216,
+        "training_step_ms": 667.0965881347656,
+        "training_peak_gb": 4.75272448,
+        "cached_input_ms": 147.08683919161558,
+        "online_knn_ms": 147.09768909960985
+      },
+      "sparse_auto": {
+        "encoder": "sparse",
+        "decoder": "grouped",
+        "forward_ms": 91.22150421142578,
+        "encoder_ms": 74.26108932495117,
+        "decoder_ms": 15.815167903900146,
+        "inference_peak_gb": 1.632874496,
+        "training_step_ms": 467.5542907714844,
+        "training_peak_gb": 4.814446592,
+        "cached_input_ms": 94.2131036426872,
+        "online_knn_ms": 1237.0613310486078
+      }
+    },
+    "comparisons": {
+      "grouped_decoder_with_sparse_encoder": {
+        "forward_ms_speedup": 1.5316304781005614,
+        "training_step_ms_speedup": 1.5003854558950145,
+        "cached_input_ms_speedup": 1.5140384381906742,
+        "inference_memory_reduction_percent": 14.098878159804995
+      },
+      "sparse_encoder_with_grouped_decoder": {
+        "forward_ms_speedup": 1.6104497228932844,
+        "training_step_ms_speedup": 1.426778881729495,
+        "cached_input_ms_speedup": 1.5612142420173039,
+        "inference_memory_reduction_percent": -1.964340066143011
+      },
+      "both_changes_vs_original_full": {
+        "forward_ms_speedup": 2.1243309858124206,
+        "training_step_ms_speedup": 1.9235900508974095,
+        "cached_input_ms_speedup": 2.0697904273696377,
+        "inference_memory_reduction_percent": 12.433807955620658
+      }
+    }
+  }
+}

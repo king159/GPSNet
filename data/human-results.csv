@@ -1,0 +1,13 @@
+dataset,method,pairs,cells,fovs,macro_f1_mean_percent,macro_f1_sd_percent
+NIH3T3,GPSNet,137,14,1,41.30,5.40
+NIH3T3,Gene prior,137,14,1,37.08,
+NIH3T3,Stored references,137,14,1,38.11,
+NIH3T3,Set Transformer,137,14,1,37.83,0.69
+NIH3T3,PTv3,137,14,1,46.91,5.75
+NIH3T3,PointFISH adaptation,137,14,1,28.95,1.33
+U2OS,GPSNet,214,15,1,38.80,3.28
+U2OS,Gene prior,214,15,1,30.26,
+U2OS,Stored references,214,15,1,39.31,
+U2OS,Set Transformer,214,15,1,28.41,1.70
+U2OS,PTv3,214,15,1,39.05,2.49
+U2OS,PointFISH adaptation,214,15,1,24.93,0.81
