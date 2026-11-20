@@ -8,7 +8,8 @@
   <meta property="og:title" content="GPSNet · From molecules to spatial patterns" />
   <meta property="og:description" content="Locality-aware gene queries for scalable subcellular gene spatial pattern classification. Three-seed benchmarks, matched human annotations, strict gene holdout, and measured sparse-attention scaling." />
   <meta property="og:type" content="website" />
-  <meta property="og:image" content="https://personal-page.wjh.app/GPSNet/kandinsky-several-circles.jpg" />
+  <meta property="og:image" content="https://personal-page.wjh.app/GPSNet/img/u2os-13-12-usp24.png" />
+  <meta property="og:image:alt" content="MERFISH RNA coordinates from U-2 OS cell 13-12 with USP24 molecules highlighted in gold." />
   <meta property="og:url" content="https://personal-page.wjh.app/GPSNet/" />
   <title>GPSNet · Subcellular Gene Spatial Pattern Classification</title>
   <link rel="canonical" href="https://personal-page.wjh.app/GPSNet/" />
@@ -30,8 +31,8 @@
       <nav class="site-nav" id="site-nav" aria-label="Primary navigation">
         <a href="#overview">Overview</a>
         <a href="#benchmark">Benchmark</a>
-        <a href="#validation">Validation</a>
         <a href="#results">Results</a>
+        <a href="#validation">Validation</a>
         <a class="nav-code" href="https://github.com/king159/GPSNet" target="_blank" rel="noreferrer">Code</a>
       </nav>
     </div>
@@ -42,6 +43,38 @@
       <div class="hero-grid page-shell">
         <div class="hero-copy">
           <h1 id="paper-title">GPSNet<br /><em>Locality-Aware Gene Queries for Scalable Subcellular Gene Spatial Pattern Classification</em></h1>
+          <p class="hero-deck">GPSNet reads local neighborhoods of <strong>individual RNA molecules</strong> to predict <strong>gene-level localization patterns</strong> within each cell.</p>
+        </div>
+        <figure class="cell-example" aria-labelledby="cell-title">
+          <figcaption class="cell-heading">
+            <strong id="cell-title">U-2 OS cell 13-12</strong>
+            <span>MERFISH · Test FOV 12 · Seed 42</span>
+          </figcaption>
+          <fieldset class="cell-viewer">
+            <legend class="visually-hidden">Choose a gene to highlight in cell 13-12</legend>
+            <input class="visually-hidden" type="radio" name="example-gene" id="gene-usp24" aria-controls="case-usp24" checked />
+            <label for="gene-usp24">USP24</label>
+            <input class="visually-hidden" type="radio" name="example-gene" id="gene-umps" aria-controls="case-umps" />
+            <label for="gene-umps">UMPS</label>
+            <div class="cell-panel" id="case-usp24">
+              <img src="img/u2os-13-12-usp24.png" width="1176" height="700" fetchpriority="high" alt="167 USP24 molecules highlighted in gold across the cytoplasm, around the dashed nuclear outline." />
+              <div class="cell-key"><span class="target-key">167 USP24 RNAs</span><span class="other-key">Other RNAs</span><span class="outline-key">Nucleus</span></div>
+              <dl class="case-labels"><div><dt>Bento reference</dt><dd>Cytoplasmic</dd></div><div><dt>GPSNet prediction</dt><dd>Cytoplasmic</dd></div></dl>
+            </div>
+            <div class="cell-panel" id="case-umps">
+              <img src="img/u2os-13-12-umps.png" width="1176" height="700" alt="25 UMPS molecules highlighted in gold across the same cell, including molecules near the outer edge." />
+              <div class="cell-key"><span class="target-key">25 UMPS RNAs</span><span class="other-key">Other RNAs</span><span class="outline-key">Nucleus</span></div>
+              <dl class="case-labels"><div><dt>Bento reference</dt><dd>Cell edge</dd></div><div><dt>GPSNet prediction</dt><dd>Cell edge <span class="extra-pattern">+ cytoplasmic</span></dd></div></dl>
+            </div>
+          </fieldset>
+        </figure>
+        <nav class="hero-actions" aria-label="Project resources">
+          <a class="button button-primary" href="https://github.com/king159/GPSNet" target="_blank" rel="noreferrer"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.8a9.2 9.2 0 0 0-2.91 17.93c.46.08.63-.2.63-.44v-1.57c-2.57.56-3.11-1.09-3.11-1.09-.42-1.07-1.03-1.36-1.03-1.36-.84-.57.06-.56.06-.56.93.07 1.42.96 1.42.96.83 1.42 2.18 1.01 2.71.77.08-.6.33-1.01.59-1.24-2.05-.23-4.2-1.02-4.2-4.54 0-1 .36-1.81.96-2.45-.1-.23-.42-1.16.09-2.42 0 0 .78-.25 2.53.94A8.77 8.77 0 0 1 12 9.47c.79 0 1.59.11 2.33.34 1.75-1.19 2.53-.94 2.53-.94.51 1.26.19 2.19.09 2.42.6.64.96 1.45.96 2.45 0 3.53-2.15 4.3-4.2 4.53.33.29.63.85.63 1.72v1.3c0 .24.17.52.64.44A9.2 9.2 0 0 0 12 2.8Z"/></svg>Code <small>GitHub</small></a>
+          <a class="button" href="https://huggingface.co/datasets/king159/GPSBench" target="_blank" rel="noreferrer">Dataset <small>Hugging Face</small></a>
+          <a class="button" href="#results">Explore results <span aria-hidden="true">↗</span></a>
+          <a class="button" href="#citation">Cite</a>
+        </nav>
+        <div class="hero-meta">
           <p class="paper-authors">
             <a href="https://personal-page.wjh.app/" target="_blank" rel="noreferrer">Jinghao Wang<sup>1,*</sup></a>
             <a href="https://icecreamartist.github.io/" target="_blank" rel="noreferrer">Xilin Dang<sup>1,*</sup></a>
@@ -51,50 +84,49 @@
           </p>
           <p class="paper-affiliations"><span><sup>1</sup> The Chinese University of Hong Kong</span><span><sup>2</sup> Zhejiang University</span></p>
           <p class="paper-contact"><span><sup>*</sup> Equal contribution</span><span><sup>†</sup> Correspondence: <a href="mailto:gchb4science@gmail.com">gchb4science@gmail.com</a></span></p>
-          <p class="hero-deck">GPSNet reads local neighborhoods of <strong>individual RNA molecules</strong> to predict <strong>gene-level localization patterns</strong> within each cell.</p>
-          <nav class="hero-actions" aria-label="Project resources">
-            <a class="button button-primary" href="https://github.com/king159/GPSNet" target="_blank" rel="noreferrer"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.8a9.2 9.2 0 0 0-2.91 17.93c.46.08.63-.2.63-.44v-1.57c-2.57.56-3.11-1.09-3.11-1.09-.42-1.07-1.03-1.36-1.03-1.36-.84-.57.06-.56.06-.56.93.07 1.42.96 1.42.96.83 1.42 2.18 1.01 2.71.77.08-.6.33-1.01.59-1.24-2.05-.23-4.2-1.02-4.2-4.54 0-1 .36-1.81.96-2.45-.1-.23-.42-1.16.09-2.42 0 0 .78-.25 2.53.94A8.77 8.77 0 0 1 12 9.47c.79 0 1.59.11 2.33.34 1.75-1.19 2.53-.94 2.53-.94.51 1.26.19 2.19.09 2.42.6.64.96 1.45.96 2.45 0 3.53-2.15 4.3-4.2 4.53.33.29.63.85.63 1.72v1.3c0 .24.17.52.64.44A9.2 9.2 0 0 0 12 2.8Z"/></svg>Code <small>GitHub</small></a>
-            <a class="button" href="https://huggingface.co/datasets/king159/GPSBench" target="_blank" rel="noreferrer">Dataset <small>Hugging Face</small></a>
-            <a class="button" href="#results">Explore results <span aria-hidden="true">↗</span></a>
-          </nav>
         </div>
-        <figure class="hero-art">
-          <a href="kandinsky-several-circles.jpg" target="_blank" rel="noreferrer" aria-label="View the full painting, Several Circles by Wassily Kandinsky"><img src="kandinsky-several-circles.jpg" width="1280" height="1303" fetchpriority="high" alt="Luminous blue, yellow, pink, and green circles overlap against a dark field in Kandinsky’s Several Circles." /></a>
-          <figcaption><cite><a href="https://www.guggenheim.org/artwork/1992" target="_blank" rel="noreferrer">Several Circles, 1926 · Wassily Kandinsky</a></cite></figcaption>
-        </figure>
       </div>
     </section>
 
     <section class="section section-white" id="overview" aria-labelledby="overview-title">
       <div class="page-shell">
         <div class="editorial-grid">
-          <div><div class="eyebrow">Overview</div><h2 id="overview-title">From RNA coordinates<br />to localization patterns</h2></div>
-          <div class="editorial-copy"><p class="lead-copy">A cell’s RNA molecules carry more than gene identity. Their arrangement reveals localization patterns within the nucleus, across the cytoplasm, and near cellular boundaries.</p><p>GPSNet takes an unordered set of <strong>RNA coordinates and gene identities</strong> and predicts one or more spatial patterns for each detected gene. The challenge is to preserve local structure while bringing thousands of molecules into a gene-level view.</p></div>
+          <div><div class="eyebrow">Overview</div><h2 id="overview-title">How much does RNA position matter?</h2></div>
+          <div class="editorial-copy"><p class="lead-copy">Shuffling gene identities among RNA positions keeps each cell’s point cloud and gene counts intact. When we retrain and test GPSNet on these shuffled cells, its agreement with computational reference labels drops on all three datasets.</p></div>
         </div>
-        <figure class="classification-demo" data-classification-demo aria-labelledby="classification-title">
-          <div class="classification-heading">
-            <h3 id="classification-title">From RNA points to a localization label</h3>
-            <button class="button classification-play" type="button" data-classification-play hidden>
-              <span aria-hidden="true">↻</span> Replay animation
-            </button>
-          </div>
-          <div class="classification-grid">
-            <div class="classification-cell" hidden>
-              <canvas width="1200" height="720" role="img" aria-label="RNA molecules from one gene cluster inside the dashed nuclear boundary of a cell."></canvas>
-              <div class="classification-key">
-                <span>Target gene</span><span>Other genes</span>
+        <dl class="shuffle-scores" aria-label="Decrease in macro-F1 after spatial shuffling, in percentage points">
+          <div><dt>NIH/3T3</dt><dd>−16.47 <span>points</span></dd></div>
+          <div><dt>U-2 OS</dt><dd>−18.13 <span>points</span></dd></div>
+          <div><dt>Lung</dt><dd>−6.91 <span>points</span></dd></div>
+        </dl>
+        <p class="shuffle-caption">Change in mean macro-F1 (percentage points across three seeds). <a href="#results">Compare all methods ↗</a></p>
+        <details class="figure-details">
+          <summary>See an illustrated example of nuclear localization</summary>
+          <figure class="classification-demo" data-classification-demo aria-labelledby="classification-title">
+            <div class="classification-heading">
+              <h3 id="classification-title">From RNA points to a localization label</h3>
+              <button class="button classification-play" type="button" data-classification-play hidden>
+                <span aria-hidden="true">↻</span> Replay animation
+              </button>
+            </div>
+            <div class="classification-grid">
+              <div class="classification-cell" hidden>
+                <canvas width="1200" height="720" role="img" aria-label="RNA molecules from one gene cluster inside the dashed nuclear boundary of a cell."></canvas>
+                <div class="classification-key">
+                  <span>Target gene</span><span>Other genes</span>
+                </div>
+              </div>
+              <div class="classification-output">
+                <h4 class="mono-label">Predicted pattern</h4>
+                <div class="classification-prediction">
+                  <strong>Nuclear</strong>
+                  <p>The target gene’s RNA molecules cluster inside the nucleus.</p>
+                </div>
               </div>
             </div>
-            <div class="classification-output">
-              <h4 class="mono-label">Predicted pattern</h4>
-              <div class="classification-prediction">
-                <strong>Nuclear</strong>
-                <p>The target gene’s RNA molecules cluster inside the nucleus.</p>
-              </div>
-            </div>
-          </div>
-          <figcaption>Illustrative example. Each dot is an RNA molecule, and the dashed outline marks the nucleus. GPSNet uses RNA coordinates and gene identities to predict one or more localization patterns for each gene.</figcaption>
-        </figure>
+            <figcaption>Illustrative example. Each dot is an RNA molecule, and the dashed outline marks the nucleus. GPSNet uses RNA coordinates and gene identities to predict one or more localization patterns for each gene.</figcaption>
+          </figure>
+        </details>
       </div>
     </section>
 
@@ -154,27 +186,6 @@
       </div>
     </section>
 
-    <section class="section" id="validation" aria-labelledby="validation-title">
-      <div class="page-shell">
-        <div class="editorial-grid">
-          <div><div class="eyebrow">Validation</div><h2 id="validation-title">Human labels and<br />unseen genes</h2></div>
-          <div class="editorial-copy"><p class="lead-copy">Different tests expose different limits.</p><p>Matched human annotations assess a distinct target source in existing cohorts. Strict gene holdout tests cold-start prediction within the Lung platform. Neither establishes independent-cohort biological validation.</p></div>
-        </div>
-        <div class="evidence-block"><h3>Matched human-consensus assessment</h3><p class="protocol-note">Every method uses the same 137 NIH/3T3 pairs (14 cells) and 214 U-2 OS pairs (15 cells), with identical unfiltered vocabulary-matched RNA inputs. FOV 0 is excluded from all neural training, checkpoint selection, and calibration. Baseline hyperparameters use only the remaining validation FOVs.</p>
-<!-- BEGIN HUMAN RESULTS -->
-<div class="score-table-wrap" role="region" aria-label="Human-consensus macro-F1 (%)" tabindex="0"><table class="score-table"><caption>Human-consensus macro-F1 (%)</caption><thead><tr><th scope="col">Method</th><th scope="col">NIH/3T3 · 137 pairs</th><th scope="col">U-2 OS · 214 pairs</th></tr></thead><tbody><tr class="is-gpsnet"><th scope="row">GPSNet</th><td>41.30 ± 5.40</td><td>38.80 ± 3.28</td></tr><tr><th scope="row">Set Transformer</th><td>37.83 ± 0.69</td><td>28.41 ± 1.70</td></tr><tr><th scope="row">PTv3</th><td>46.91 ± 5.75</td><td>39.05 ± 2.49</td></tr><tr><th scope="row">PointFISH adaptation</th><td>28.95 ± 1.33</td><td>24.93 ± 0.81</td></tr><tr><th scope="row">Gene prior</th><td>37.08</td><td>30.26</td></tr><tr><th scope="row">Stored references</th><td>38.11</td><td>39.31</td></tr></tbody></table></div>
-<!-- END HUMAN RESULTS -->
-          <p class="result-note">Mean ± sample SD over three seeds; other comparators are deterministic. PTv3 leads on NIH/3T3; GPSNet, PTv3, and stored references are close on U-2 OS. Stored references are released labels, not a Bento rerun. One FOV per dataset, rare classes, input-distribution shift, and weak none-pattern recognition limit interpretation.</p><a class="result-download" href="data/human-results.csv" download>Download human-label results · CSV ↓</a>
-        </div>
-        <div class="evidence-block"><h3>Strict Lung gene holdout</h3><p class="protocol-note">192 held-out genes are removed from all new training and validation RNAs and labels; embedding/query rows stay initialized and frozen. Selection uses 768 seen genes only. Test coverage: 291,410 pairs, 10,825 cells, three FOVs.</p>
-<!-- BEGIN HELDOUT RESULTS -->
-<div class="score-table-wrap" role="region" aria-label="Lung · 192 held-out genes (%)" tabindex="0"><table class="score-table"><caption>Lung · 192 held-out genes (%)</caption><thead><tr><th scope="col">Method</th><th scope="col">Macro-F1</th><th scope="col">AUROC</th><th scope="col">Binary accuracy</th></tr></thead><tbody><tr class="is-gpsnet"><th scope="row">GPSNet</th><td>66.42 ± 0.20</td><td>82.55 ± 0.27</td><td>78.17 ± 0.06</td></tr><tr><th scope="row">Retrained spatial shuffle</th><td>57.75 ± 0.48</td><td>68.66 ± 0.17</td><td>70.11 ± 0.67</td></tr><tr><th scope="row">PointFISH (2D RNA-only)</th><td>58.84 ± 0.17</td><td>69.12 ± 0.30</td><td>70.29 ± 0.23</td></tr><tr><th scope="row">Global class prior</th><td>54.47</td><td>50.00</td><td>40.48</td></tr></tbody></table></div>
-<!-- END HELDOUT RESULTS -->
-          <p class="result-note">GPSNet exceeds retrained shuffle by 8.67 points, with a descriptive paired 95% interval of [4.84, 11.17]. One fixed same-platform gene partition; this does not establish cross-platform or independent-panel transfer.</p><a class="result-download" href="data/heldout-results.csv" download>Download gene-holdout results · CSV ↓</a>
-        </div>
-      </div>
-    </section>
-
     <section class="section section-white" id="results" aria-labelledby="results-title">
       <div class="page-shell">
         <div class="editorial-grid">
@@ -201,6 +212,27 @@
       </div>
     </section>
 
+    <section class="section" id="validation" aria-labelledby="validation-title">
+      <div class="page-shell">
+        <div class="editorial-grid">
+          <div><div class="eyebrow">Validation</div><h2 id="validation-title">Human labels and<br />unseen genes</h2></div>
+          <div class="editorial-copy"><p class="lead-copy">Different tests expose different limits.</p><p>Matched human annotations assess a distinct target source in existing cohorts. Strict gene holdout tests cold-start prediction within the Lung platform. Neither establishes independent-cohort biological validation.</p></div>
+        </div>
+        <div class="evidence-block"><h3>Matched human-consensus assessment</h3><p class="protocol-note">Every method uses the same 137 NIH/3T3 pairs (14 cells) and 214 U-2 OS pairs (15 cells), with identical unfiltered vocabulary-matched RNA inputs. FOV 0 is excluded from all neural training, checkpoint selection, and calibration. Baseline hyperparameters use only the remaining validation FOVs.</p>
+<!-- BEGIN HUMAN RESULTS -->
+<div class="score-table-wrap" role="region" aria-label="Human-consensus macro-F1 (%)" tabindex="0"><table class="score-table"><caption>Human-consensus macro-F1 (%)</caption><thead><tr><th scope="col">Method</th><th scope="col">NIH/3T3 · 137 pairs</th><th scope="col">U-2 OS · 214 pairs</th></tr></thead><tbody><tr class="is-gpsnet"><th scope="row">GPSNet</th><td>41.30 ± 5.40</td><td>38.80 ± 3.28</td></tr><tr><th scope="row">Set Transformer</th><td>37.83 ± 0.69</td><td>28.41 ± 1.70</td></tr><tr><th scope="row">PTv3</th><td>46.91 ± 5.75</td><td>39.05 ± 2.49</td></tr><tr><th scope="row">PointFISH adaptation</th><td>28.95 ± 1.33</td><td>24.93 ± 0.81</td></tr><tr><th scope="row">Gene prior</th><td>37.08</td><td>30.26</td></tr><tr><th scope="row">Stored references</th><td>38.11</td><td>39.31</td></tr></tbody></table></div>
+<!-- END HUMAN RESULTS -->
+          <p class="result-note">Mean ± sample SD over three seeds; other comparators are deterministic. PTv3 leads on NIH/3T3; GPSNet, PTv3, and stored references are close on U-2 OS. Stored references are released labels, not a Bento rerun. One FOV per dataset, rare classes, input-distribution shift, and weak none-pattern recognition limit interpretation.</p><a class="result-download" href="data/human-results.csv" download>Download human-label results · CSV ↓</a>
+        </div>
+        <div class="evidence-block"><h3>Strict Lung gene holdout</h3><p class="protocol-note">192 held-out genes are removed from all new training and validation RNAs and labels; embedding/query rows stay initialized and frozen. Selection uses 768 seen genes only. Test coverage: 291,410 pairs, 10,825 cells, three FOVs.</p>
+<!-- BEGIN HELDOUT RESULTS -->
+<div class="score-table-wrap" role="region" aria-label="Lung · 192 held-out genes (%)" tabindex="0"><table class="score-table"><caption>Lung · 192 held-out genes (%)</caption><thead><tr><th scope="col">Method</th><th scope="col">Macro-F1</th><th scope="col">AUROC</th><th scope="col">Binary accuracy</th></tr></thead><tbody><tr class="is-gpsnet"><th scope="row">GPSNet</th><td>66.42 ± 0.20</td><td>82.55 ± 0.27</td><td>78.17 ± 0.06</td></tr><tr><th scope="row">Retrained spatial shuffle</th><td>57.75 ± 0.48</td><td>68.66 ± 0.17</td><td>70.11 ± 0.67</td></tr><tr><th scope="row">PointFISH (2D RNA-only)</th><td>58.84 ± 0.17</td><td>69.12 ± 0.30</td><td>70.29 ± 0.23</td></tr><tr><th scope="row">Global class prior</th><td>54.47</td><td>50.00</td><td>40.48</td></tr></tbody></table></div>
+<!-- END HELDOUT RESULTS -->
+          <p class="result-note">GPSNet exceeds retrained shuffle by 8.67 points, with a descriptive paired 95% interval of [4.84, 11.17]. One fixed same-platform gene partition; this does not establish cross-platform or independent-panel transfer.</p><a class="result-download" href="data/heldout-results.csv" download>Download gene-holdout results · CSV ↓</a>
+        </div>
+      </div>
+    </section>
+
     <section class="section section-white" id="scaling" data-nav-section="results" aria-labelledby="scaling-title">
       <div class="page-shell">
         <div class="editorial-grid">
@@ -214,6 +246,24 @@
       </div>
     </section>
 
+    <section class="section section-wash" id="citation" aria-labelledby="citation-title">
+      <div class="page-shell citation-grid">
+        <h2 id="citation-title">Cite GPSNet</h2>
+        <div class="citation-entry">
+          <div class="citation-heading"><span class="mono-label">BibTeX</span><button class="button" type="button" id="copy-citation" hidden>Copy BibTeX</button></div>
+          <pre><code id="bibtex">@misc{wang2027gpsnet,
+  title = {GPSNet: Locality-Aware Gene Queries for Scalable
+           Subcellular Gene Spatial Pattern Classification},
+  author = {Wang, Jinghao and Dang, Xilin and Hsieh, Chang-Yu
+            and Gu, Chunbin and Heng, Pheng-Ann},
+  year = {2027},
+  note = {Research manuscript},
+  url = {https://github.com/king159/GPSNet}
+}</code></pre>
+          <p class="citation-status" role="status" id="citation-status"></p>
+        </div>
+      </div>
+    </section>
   </main>
 
   <footer class="site-footer">
@@ -245,8 +295,9 @@
         <span class="footer-label">Project</span>
         <a href="#overview">Overview</a>
         <a href="#benchmark">Benchmark</a>
-        <a href="#validation">Validation</a>
         <a href="#results">Results</a>
+        <a href="#validation">Validation</a>
+        <a href="#citation">Cite</a>
         <a href="https://github.com/king159/GPSNet" target="_blank" rel="noreferrer">Code</a>
       </nav>
     </div>

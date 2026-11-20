@@ -39,6 +39,26 @@
   updateHeader();
   window.addEventListener("scroll", updateHeader, { passive: true });
 
+  const copyCitation = document.getElementById("copy-citation");
+  const bibtex = document.getElementById("bibtex");
+  const citationStatus = document.getElementById("citation-status");
+  if (navigator.clipboard?.writeText) {
+    copyCitation.hidden = false;
+    copyCitation.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(bibtex.textContent);
+        citationStatus.textContent = "Copied to clipboard.";
+      } catch {
+        const range = document.createRange();
+        range.selectNodeContents(bibtex);
+        const selection = window.getSelection();
+        selection.removeAllRanges();
+        selection.addRange(range);
+        citationStatus.textContent = "BibTeX selected. Use your device’s Copy command.";
+      }
+    });
+  }
+
   if ("IntersectionObserver" in window) {
     const observer = new IntersectionObserver((entries) => {
       const visible = entries.filter((entry) => entry.isIntersecting);
