@@ -136,17 +136,6 @@ sup { font-size: .65em; }
 .site-header :focus-visible, .hero :focus-visible { outline-color: var(--gene-c); }
 
 [data-enlarge] { position: relative; cursor: zoom-in; }
-[data-enlarge]::after {
-  content: "";
-  position: absolute;
-  bottom: 14px;
-  right: 14px;
-  width: 30px;
-  height: 30px;
-  border: 1px solid #bfc6d0;
-  border-radius: 50%;
-  background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' stroke='%23232b3c' stroke-width='1.6' fill='none'%3E%3Cpath d='M14 5h5v5M19 5l-6 6M10 19H5v-5M5 19l6-6'/%3E%3C/svg%3E") center / 17px no-repeat;
-}
 .figure-dialog { width: fit-content; max-width: min(1520px, calc(100% - 24px)); max-height: calc(100% - 24px); padding: 16px; border: 1px solid var(--line-dark); background: white; color: var(--ink); }
 .figure-dialog::backdrop { background: rgb(18 24 39 / 87%); }
 .figure-dialog form { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 12px; }
@@ -306,7 +295,6 @@ body:has(.figure-dialog[open]) { overflow: hidden; }
   .paper-affiliations, .paper-contact { font-size: .76rem; }
   .results-jump { padding-inline: 2px; font-size: .78rem; }
   .paper-figure { margin-top: 25px; }
-  .paper-figure [data-enlarge]::after { right: 5px; bottom: 5px; width: 24px; height: 24px; }
   .method-points, .ablation-summary, .score-notes, .evaluation-pair, .footer-grid { grid-template-columns: 1fr; }
   .method-points { gap: 20px; }
   .evaluation-pair { gap: 20px; }
