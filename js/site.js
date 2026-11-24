@@ -2,7 +2,7 @@
 
 // The page is fully readable without JavaScript; controls are progressive enhancements.
 (() => {
-  const header = document.querySelector("[data-header]");
+  const header = document.querySelector(".site-header");
   const menuToggle = document.querySelector("[data-menu-toggle]");
   const nav = document.getElementById("site-nav");
   const navLinks = [...nav.querySelectorAll('a[href^="#"]')];
@@ -33,29 +33,27 @@
   document.addEventListener("click", (event) => {
     if (!header.contains(event.target)) closeMenu();
   });
-  window.matchMedia("(max-width: 650px)").addEventListener("change", closeMenu);
+  window.matchMedia("(max-width: 760px)").addEventListener("change", closeMenu);
 
-  const updateHeader = () => header.classList.toggle("is-scrolled", window.scrollY > 12);
-  updateHeader();
-  window.addEventListener("scroll", updateHeader, { passive: true });
-
-  const copyCitation = document.getElementById("copy-citation");
-  const bibtex = document.getElementById("bibtex");
-  const citationStatus = document.getElementById("citation-status");
-  if (navigator.clipboard?.writeText) {
-    copyCitation.hidden = false;
-    copyCitation.addEventListener("click", async () => {
-      try {
-        await navigator.clipboard.writeText(bibtex.textContent);
-        citationStatus.textContent = "Copied to clipboard.";
-      } catch {
-        const range = document.createRange();
-        range.selectNodeContents(bibtex);
-        const selection = window.getSelection();
-        selection.removeAllRanges();
-        selection.addRange(range);
-        citationStatus.textContent = "BibTeX selected. Use your device’s Copy command.";
-      }
+  const figureDialog = document.querySelector(".figure-dialog");
+  if (typeof figureDialog.showModal === "function") {
+    const enlargedImage = document.createElement("img");
+    const enlargedCaption = document.getElementById("enlarged-caption");
+    const originalImage = figureDialog.querySelector(".original-image");
+    enlargedCaption.before(enlargedImage);
+    document.querySelectorAll("[data-enlarge]").forEach((link) => {
+      link.addEventListener("click", (event) => {
+        if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        enlargedImage.alt = link.querySelector("img").alt;
+        originalImage.href = link.href;
+        enlargedImage.src = link.href;
+        enlargedCaption.textContent = link.closest("figure").querySelector("figcaption").textContent;
+        figureDialog.showModal();
+      });
+    });
+    figureDialog.addEventListener("click", (event) => {
+      if (event.target === figureDialog) figureDialog.close();
     });
   }
 
@@ -88,7 +86,6 @@
     const rows = [...active.querySelectorAll("tbody tr")].map((row) => ({
       name: row.querySelector("th").textContent,
       kind: row.dataset.kind,
-      extraInputs: row.hasAttribute("data-extra-inputs"),
       value: Number.parseFloat(row.querySelector(`[data-score="${metric}"]`).dataset.mean),
       sd: Number.parseFloat(row.querySelector(`[data-score="${metric}"]`).dataset.sd),
     })).filter((row) => Number.isFinite(row.value)).sort((a, b) => b.value - a.value);
@@ -121,14 +118,16 @@
       const value = document.createElement("span");
       value.className = "score-bar-value";
       value.textContent = row.value.toFixed(2);
-      const spread = document.createElement("small");
-      spread.textContent = Number.isFinite(row.sd) ? `± ${row.sd.toFixed(2)} SD` : "deterministic";
-      value.append(spread);
+      if (Number.isFinite(row.sd)) {
+        const spread = document.createElement("small");
+        spread.textContent = `± ${row.sd.toFixed(2)} SD`;
+        value.append(spread);
+      }
       line.append(name, track, value);
       bars.append(line);
     });
     const gpsnet = rows.find((row) => row.kind === "gpsnet");
-    const baseline = rows.find((row) => row.kind !== "gpsnet" && !row.extraInputs);
+    const baseline = rows.find((row) => row.kind !== "gpsnet");
     const difference = gpsnet.value - baseline.value;
     const signed = `${difference >= 0 ? "+" : "−"}${Math.abs(difference).toFixed(2)}`;
     summary.textContent = `${active.dataset.label}: GPSNet ${metricNames[metric]} ${gpsnet.value.toFixed(2)} ± ${gpsnet.sd.toFixed(2)}. ${signed} points relative to ${baseline.name}, the highest-scoring comparator using RNA inputs only.`;

@@ -34,8 +34,8 @@ jobs:
         run: |
           test -s website/index.html
           test -s website/data/benchmark-results.csv
+          test -s website/data/ablation-results.csv
           node --check website/js/site.js
-          node --check website/js/classification.js
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v6
       - name: Upload static project page
