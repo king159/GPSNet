@@ -195,6 +195,10 @@ workdir_*/*.yaml
 
 /outputs/
 
-# Local manuscript and website working directories
+# Local manuscript, submission copies, and workspace files
 /paper/
 /project_page/
+/260_GPSNet_Locality_Aware_Gene.pdf
+*.code-workspace
+
+node_modules/

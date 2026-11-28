@@ -1,6 +1,6 @@
 # Grouped gene cross-attention optimization
 
-Completed on 2026-10-07 using the existing `.venv-rebuttal` environment on compute nodes. The final largest-cell benchmark is Slurm job 21557; the three complete-test-set regression evaluations are job array 21559.
+Completed on 2026-10-07 using the project GPU environment, covering the largest-cell benchmark and the three complete-test-set regression evaluations.
 
 On GPSBench's largest processed cell, replacing the decoder's masked cross-attention with a grouped Triton implementation reduces full-model forward time from **139.72 to 91.22 ms (1.53×)** with the same sparse KNN encoder. Training steps decrease from **701.51 to 467.55 ms (1.50×)**, and inference peak allocated memory decreases from **1.901 to 1.633 GB (14.1%)**. These measurements use precomputed neighbors.
 
@@ -27,7 +27,7 @@ The threshold can be changed through `grouped_cross_attention_min_pairs`. The ex
 
 Selection uses the maximum processed input RNA count across **101,347 cells** from all three datasets and all original train/validation/test splits. The selected cell is NIH/3T3 **3-10**, training split, FOV 10, with **29,721 RNAs**; no molecules are subsampled.
 
-All four cases use the same existing validation-selected seed-42 checkpoint, an A100-SXM4-80GB, BF16 autocast with FP32 weights, batch one, K=256, width 768, 12 heads, six encoder layers and six decoder layers. Full attention is an encoder timing control using those same weights, not a separately trained accuracy comparison. The grouped decoder is selected by `auto` for this input.
+All four cases use the same validation-selected seed-42 checkpoint and GPU, BF16 autocast with FP32 weights, batch one, K=256, width 768, 12 heads, six encoder layers and six decoder layers. Full attention is an encoder timing control using those same weights, not a separately trained accuracy comparison. The grouped decoder is selected by `auto` for this input.
 
 Forward times are medians of 30 synchronized CUDA-event repetitions after 10 warmups, with inputs resident on GPU. Training times include forward, BCE on present genes, backward and AdamW with activation checkpointing, using 3 warmups and 10 repetitions on disposable model copies. The source checkpoint is unchanged. Memory is peak allocated memory in decimal GB. **Bold** marks the lowest value per metric.
 

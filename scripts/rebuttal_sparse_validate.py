@@ -31,8 +31,8 @@ def main():
     parser.add_argument('--seed', type=int, required=True)
     parser.add_argument('--permutation-seeds', type=int, nargs='+', default=[1201, 1202, 1203])
     args = parser.parse_args()
-    if not os.getenv('SLURM_JOB_ID') or not torch.cuda.is_available():
-        raise RuntimeError('Run on an allocated compute GPU')
+    if not torch.cuda.is_available():
+        raise RuntimeError('CUDA GPU required')
     torch.set_num_threads(4)
     torch.backends.cuda.matmul.allow_tf32 = True
     seed_all(args.seed)
@@ -56,7 +56,7 @@ def main():
         'id_permutation_backend': 'dense reference, to isolate identity perturbation from kernel changes',
         'permutation_seeds': args.permutation_seeds, 'retraining': False,
         'claim_scope': 'post-training sensitivity to learned gene identities; not biological intervention labels',
-        'node': os.uname().nodename, 'job': os.environ['SLURM_JOB_ID'],
+        'node': os.uname().nodename, 'job': os.getenv('SLURM_JOB_ID'),
         'gpu': torch.cuda.get_device_name(), 'torch': torch.__version__,
         'source_sha256': {name: hashlib.sha256(Path(name).read_bytes()).hexdigest() for name in
                           ['src/models/gpsnet.py', 'src/models/knn_attention.py', __file__]},

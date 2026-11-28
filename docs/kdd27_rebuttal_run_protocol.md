@@ -1,10 +1,10 @@
 # Rebuttal execution protocol
 
-This records the core protocol fixed before the new neural test results were available, plus the explicitly documented adapter-correctness and comparator-selection amendment below. All computations, searches, code changes, preprocessing, and model runs execute on Slurm compute nodes. The environment is the project-local .venv-rebuttal. The original CPU environment is unchanged.
+This records the core protocol fixed before the new neural test results were available, plus the explicitly documented adapter-correctness and comparator-selection amendment below. All computations, searches, code changes, preprocessing, and model runs execute in the project GPU environment.
 
 ## Runs and scheduling
 
-- Allocation: 20747, compute-0006 through compute-0008, 24 A100-SXM4-80GB GPUs.
+- Multi-GPU batch execution ran across 24 GPUs.
 - Seeds: 42, 137, 2026, matched between methods.
 - Core training: 51 runs (GPSNet, retrained shuffle, abundance, strongest existing baseline, and matched full attention on all three datasets; boundary and PointFISH on U2OS).
 - Deterministic gene-only controls: three, fitted only on present training cell–gene pairs.

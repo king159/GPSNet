@@ -1,6 +1,6 @@
 # Independent subcellular-label data audit
 
-Initial search: 2026-10-06; expanded on 2026-10-07 using compute-0001 and the same project environment. The original searches and inspections ran on compute-0006 in the project environment. Primary-source responses, article XML, repository metadata and downloaded annotation tables are saved in outputs/rebuttal/external_validation_search.
+Initial search: 2026-10-06; expanded on 2026-10-07 in the same project environment. Primary-source responses, article XML, repository metadata and downloaded annotation tables are saved in outputs/rebuttal/external_validation_search.
 
 ## Finding
 
@@ -32,9 +32,9 @@ These counts apply to the downloaded APEX-annotated subset, not a claim about th
 
 Running the present fixed-vocabulary GPSNet on only five or eleven retained genes would also sharply change the multi-gene context. Retraining against a single constant label for every instance of a gene would let a gene-only lookup solve the nominal classification task. Neither procedure establishes the intended biological validity.
 
-## Wording for the rebuttal
+## Scope and limitations summary
 
-“We investigated public orthogonal localization resources, including the HEK293T Xenium/APEX-seq validation data released with SubCellSpace. Its APEX reference is gene-level and its compartment ontology and panel differ from ours; the downloaded annotated panel overlaps our U-2 OS and Lung vocabularies in only 5 and 11 genes, respectively. We therefore do not present those labels as independent single-cell ground truth, or claim that the new computational controls resolve biological validation. The core benchmark remains agreement with Bento/CosMx-derived references. A separate public-human-consensus assessment on FOV 0 uses fresh fits excluding that FOV from model and threshold selection; it does not establish new-cohort or wet-lab validity. Orthogonal validation on matched cells remains a limitation.”
+We investigated public orthogonal localization resources, including the HEK293T Xenium/APEX-seq validation data released with SubCellSpace. Its APEX reference is gene-level and its compartment ontology and panel differ from ours; the downloaded annotated panel overlaps our U-2 OS and Lung vocabularies in only 5 and 11 genes, respectively. We therefore do not present those labels as independent single-cell ground truth, or claim that the new computational controls resolve biological validation. The core benchmark remains agreement with Bento/CosMx-derived references. A separate public-human-consensus assessment on FOV 0 uses fresh fits excluding that FOV from model and threshold selection; it does not establish new-cohort or wet-lab validity. Orthogonal validation on matched cells remains a limitation.
 
 A future study could pre-register an explicitly gene-level APEX comparison, harmonize ontologies and gene panels, preserve held-out genes/experiments, and compare against gene-only priors. It should be reported separately from the present cell–gene benchmark and cannot be called zero-shot unseen-gene validation of the existing architecture.
 

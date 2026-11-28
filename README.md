@@ -20,10 +20,12 @@
   <a href="https://huggingface.co/datasets/king159/GPSBench"><img src="https://img.shields.io/badge/Dataset-king159/GPSBench-FFD21E?logo=huggingface" alt="GPSBench on Hugging Face" height="20"></a>
 </div>
 
+<p align="center"><em>Accepted at KDD 2027 · AI for Sciences Track</em></p>
+
 > **TL;DR:** GPSNet predicts where each gene’s RNA molecules are localized within a cell. GPSBench evaluates these predictions across seqFISH+, MERFISH, and CosMx imaging data.
 
 <p align="center">
-  <img src="docs/assets/overview.png" alt="GPSNet maps local RNA neighborhoods and learnable gene queries to gene-level localization patterns." width="100%">
+  <img src="docs/assets/teaser.png" alt="Paper teaser showing the RNA localization task, the GPSNet model, and the GPSBench datasets and comparators." width="100%">
 </p>
 
 ## 📄 Abstract
@@ -69,8 +71,7 @@ The project website and its downloadable result tables live on the
 ### 🛠️ Environment Setup
 
 Use [uv](https://docs.astral.sh/uv/getting-started/installation/) with Linux and
-Python 3.12. The experiments used PyTorch 2.10.0 with CUDA 12.8, Triton 3.6.0,
-and A100-SXM4-80GB GPUs. Run from the code repository root.
+Python 3.12. The experiments used PyTorch 2.10.0 with CUDA 12.8. Run from the code repository root.
 
 ```bash
 uv venv --python 3.12 .venv
@@ -221,9 +222,10 @@ selection, human consensus, gene holdout, and timing. [Reproduction guide](docs/
 
 ### 📊 Validation and Results
 
-Macro-F1 (%) is **mean ± sample SD over three seeds** for neural models. The
-gene-only prior is deterministic. These scores measure agreement with the
-supplied computational references.
+#### Main comparison
+
+Macro-F1 (%) is **mean ± sample SD over three seeds**. These scores measure
+agreement with the supplied computational references.
 
 <!-- BEGIN CORE RESULTS -->
 | Method | NIH/3T3 | U-2 OS | Lung |
@@ -231,21 +233,32 @@ supplied computational references.
 | GPSNet | 71.03 ± 1.36 | 72.87 ± 0.71 | 68.28 ± 1.26 |
 | Set Transformer / PTv3¹ | 50.38 ± 3.43 | 73.39 ± 0.59 | 67.25 ± 0.30 |
 | PointFISH (2D RNA-only) | 41.55 ± 0.23 | 43.58 ± 0.30 | 60.76 ± 0.01 |
-| Gene-only prior | 53.06 | 53.97 | 56.96 |
-| Gene + abundance | 53.97 ± 0.15 | 55.14 ± 0.22 | 59.96 ± 0.06 |
-| Retrained spatial shuffle | 54.56 ± 1.45 | 54.74 ± 0.14 | 61.37 ± 0.16 |
-| Matched full attention | 67.17 ± 0.09 | 66.75 ± 0.48 | 68.87 ± 0.21 |
 <!-- END CORE RESULTS -->
 
 Set Transformer is the main comparator on NIH/3T3, and PTv3 is the main
 comparator on U-2 OS and Lung. PointFISH uses a supervised 2D RNA-only adaptation.
-Additional boundary geometry gives GPSNet **78.11 ± 0.39%** on U-2 OS. Scores
-over retrained spatial shuffle rise by **16.47 / 18.13 / 6.91 percentage points**.
 GPSNet–PTv3 paired 95% intervals include zero on U-2 OS and Lung.
-[Full metrics and paired intervals](docs/kdd27_rebuttal_results.md) · [CSV](https://github.com/king159/GPSNet/blob/gh-pages/data/benchmark-results.csv)
+[Main results CSV](https://github.com/king159/GPSNet/blob/gh-pages/data/benchmark-results.csv)
+
+#### Ablation and controls
+
+<!-- BEGIN ABLATION RESULTS -->
+| Method | NIH/3T3 | U-2 OS | Lung |
+| --- | ---: | ---: | ---: |
+| Gene-only prior | 53.06 | 53.97 | 56.96 |
+| Gene + abundance | 53.97 ± 0.15 | 55.14 ± 0.22 | 59.96 ± 0.06 |
+| Spatial shuffle | 54.56 ± 1.45 | 54.74 ± 0.14 | 61.37 ± 0.16 |
+| Matched full attention | 67.17 ± 0.09 | 66.75 ± 0.48 | 68.87 ± 0.21 |
+| GPSNet | 71.03 ± 1.36 | 72.87 ± 0.71 | 68.28 ± 1.26 |
+| GPSNet + boundaries | — | 78.11 ± 0.39 | — |
+<!-- END ABLATION RESULTS -->
+
+GPSNet exceeds spatial shuffling by **16.47 / 18.13 / 6.91 percentage points**.
+The gene-only prior is deterministic, and the boundary variant uses additional geometry.
+[Full metrics and paired intervals](docs/kdd27_rebuttal_results.md) · [Ablation CSV](https://github.com/king159/GPSNet/blob/gh-pages/data/ablation-results.csv)
 
 <details>
-<summary>Human consensus, unseen genes, and timing</summary>
+<summary>Human consensus and unseen genes</summary>
 
 Human-consensus evaluation uses **137 NIH/3T3 pairs (14 cells)** and **214 U-2 OS
 pairs (15 cells)**. Methods receive identical unfiltered vocabulary-matched RNA
@@ -273,11 +286,6 @@ while GPSNet, PTv3, and stored references have similar U-2 OS scores.
   PointFISH adaptation. Held-out RNAs and labels are absent from training and
   validation, and gene identity rows remain initialized and frozen. The split
   uses one platform. [Holdout results](docs/kdd27_heldout_gene_results.md)
-- **Largest processed cell**. On 29,721 RNAs, sparse KNN and grouped cross-attention
-  take **91.22 ms** versus 193.78 ms for full encoder attention with the original
-  decoder on an A100-SXM4-80GB (BF16, batch one, cached neighbors). Rebuilding
-  CPU KNN per input raises latency to 1,237.06 ms. [Timing and numerical checks](docs/kdd27_grouped_cross_attention.md)
-
 </details>
 
 <details>
@@ -296,15 +304,16 @@ Run `python -m unittest discover -s tests` for code checks. [Website preview and
 
 ## Citation
 
+If you find GPSNet or GPSBench useful in your research, please cite:
+
 ```bibtex
-@misc{wang2027gpsnet,
-  title = {GPSNet: Locality-Aware Gene Queries for Scalable
-           Subcellular Gene Spatial Pattern Classification},
-  author = {Wang, Jinghao and Dang, Xilin and Hsieh, Chang-Yu
-            and Gu, Chunbin and Heng, Pheng-Ann},
-  year = {2027},
-  note = {Research manuscript},
-  url = {https://github.com/king159/GPSNet}
+@inproceedings{wang2027gpsnet,
+  title     = {GPSNet: Locality-Aware Gene Queries for Scalable Subcellular Gene Spatial Pattern Classification},
+  author    = {Wang, Jinghao and Dang, Xilin and Hsieh, Chang-Yu and Gu, Chunbin and Heng, Pheng-Ann},
+  booktitle = {Proceedings of the 33rd ACM SIGKDD Conference on Knowledge Discovery and Data Mining V.1 (KDD '27)},
+  year      = {2027},
+  location  = {San Jose, CA, USA},
+  doi       = {10.1145/3862868.3871667}
 }
 ```
 

@@ -141,6 +141,8 @@ def write_card(output, datasets, rows):
                 "",
                 "The NIH3T3 and U2OS subsets derive from Bento data under the MIT license.",
                 "See Bento-data-MIT.txt and https://doi.org/10.6084/m9.figshare.15109236.v2.",
+                "The original NIH3T3 data are from Eng et al. (https://doi.org/10.1038/s41586-019-1049-y).",
+                "The U2OS data and Bento reference labels are from Mah et al. (https://doi.org/10.1186/s13059-024-03217-7).",
             ]
         )
     if "Lung" in datasets:
@@ -150,7 +152,14 @@ def write_card(output, datasets, rows):
                 "The Lung subset is modified NanoString CosMx SMI Lung5 Rep1 data.",
                 "It is subject to the original NanoString data agreement for non-commercial use.",
                 "https://zenodo.org/records/15487520/files/NanoString_Data_License_Agreement.pdf",
-                "See the dataset card for the processing notice and source attribution.",
+                "The split files are organized by field of view. GPSBench filters unassigned",
+                "transcripts and out-of-vocabulary probes, indexes the retained vocabulary,",
+                "normalizes coordinates per cell, computes neighbors, and aggregates transcript",
+                "compartment flags into cell–gene labels. Boundary metadata and original",
+                "coordinate frames are retained.",
+                "The original data are from NanoString (https://www.nanostring.com/) and He et al.",
+                "https://brukerspatialbiology.com/resources/smi-ffpe-dataset-lung5-rep1-data/",
+                "https://doi.org/10.1038/s41587-022-01483-z",
             ]
         )
     (output / "LICENSE").write_text("\n".join(terms) + "\n")

@@ -6,6 +6,7 @@ import json
 import os
 import random
 import time
+from contextlib import nullcontext
 from pathlib import Path
 
 import numpy as np
@@ -99,6 +100,32 @@ def microbatches(batch, size):
                 if part[k] is not None:
                     part[k] = part[k][:, :length]
         yield part
+
+
+def backward_batch(model, batch, variant, micro, n_classes, *, full_precision=False):
+    denominator = (batch["counts"] > 0).sum().item() * n_classes
+    loss_sum = 0.0
+    elements = 0
+    # The math attention backend avoids fused low-precision backward kernels on retry.
+    attention = (
+        torch.nn.attention.sdpa_kernel(torch.nn.attention.SDPBackend.MATH)
+        if full_precision else nullcontext()
+    )
+    with attention:
+        for part in microbatches(batch, micro):
+            part = to_device(part)
+            with torch.autocast("cuda", dtype=torch.bfloat16, enabled=not full_precision):
+                logits, present = forward(model, part, variant)
+                loss = F.binary_cross_entropy_with_logits(
+                    logits.float()[present], part["labels"][present], reduction="sum"
+                )
+                scaled_loss = loss / denominator
+            if not torch.isfinite(scaled_loss):
+                raise FloatingPointError("Non-finite training loss.")
+            scaled_loss.backward()
+            loss_sum += loss.item()
+            elements += present.sum().item() * n_classes
+    return loss_sum, elements
 
 
 def make_loader(data, batch_size, seed=0, shuffle=False, workers=2):
@@ -209,6 +236,9 @@ def run(args):
         "slurm_job": os.getenv("SLURM_JOB_ID"),
         "parameters": sum(x.numel() for x in model.parameters()),
     }
+    retry_nonfinite = getattr(args, "retry_nonfinite_fp32", False)
+    if retry_nonfinite:
+        protocol["nonfinite_batch_retry"] = "retry identical batch in float32 with math SDPA before optimizer step"
     source_files = [
         "src/rebuttal/runner.py",
         "src/rebuttal/data.py",
@@ -260,21 +290,24 @@ def run(args):
         t0 = time.time()
         for bi, batch in enumerate(loader):
             optimizer.zero_grad(set_to_none=True)
-            denominator = (batch["counts"] > 0).sum().item() * len(CLASSES[args.dataset])
-            for part in microbatches(batch, micro):
-                part = to_device(part)
-                with torch.autocast("cuda", dtype=torch.bfloat16):
-                    logits, present = forward(model, part, args.variant)
-                    loss = F.binary_cross_entropy_with_logits(
-                        logits.float()[present], part["labels"][present], reduction="sum"
-                    )
-                    scaled_loss = loss / denominator
-                if not torch.isfinite(scaled_loss):
-                    raise RuntimeError("Non-finite training loss.")
-                scaled_loss.backward()
-                epoch_loss += loss.item()
-                epoch_elements += present.sum().item() * len(CLASSES[args.dataset])
-            grad = torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0, error_if_nonfinite=True)
+            if retry_nonfinite:
+                cuda_rng = torch.cuda.get_rng_state()
+                cpu_rng = torch.get_rng_state()
+            batch_args = (model, batch, args.variant, micro, len(CLASSES[args.dataset]))
+            try:
+                batch_loss, batch_elements = backward_batch(*batch_args)
+                grad = torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0, error_if_nonfinite=True)
+            except (RuntimeError, FloatingPointError) as exc:
+                if not retry_nonfinite or "non-finite" not in str(exc).lower():
+                    raise
+                print(f"Retrying epoch {epoch + 1} batch {bi + 1} in float32: {exc}", flush=True)
+                optimizer.zero_grad(set_to_none=True)
+                torch.cuda.set_rng_state(cuda_rng)
+                torch.set_rng_state(cpu_rng)
+                batch_loss, batch_elements = backward_batch(*batch_args, full_precision=True)
+                grad = torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0, error_if_nonfinite=True)
+            epoch_loss += batch_loss
+            epoch_elements += batch_elements
             optimizer.step()
             scheduler.step()
             step += 1
@@ -398,9 +431,14 @@ def main():
     parser.add_argument("--validation-only", action="store_true")
     parser.add_argument("--microbatch", type=int)
     parser.add_argument("--workers", type=int, default=2)
+    parser.add_argument("--retry-nonfinite-fp32", action="store_true",
+                        help="For Set Transformer, retry a nonfinite batch in float32 with math attention.")
     parser.add_argument("--smoke-steps", type=int, default=0)
     parser.add_argument("--no-recovery-checkpoint", action="store_true")
-    run(parser.parse_args())
+    args = parser.parse_args()
+    if args.retry_nonfinite_fp32 and args.variant != "set_transformer":
+        parser.error("--retry-nonfinite-fp32 requires --variant set_transformer")
+    run(args)
 
 
 if __name__ == "__main__":

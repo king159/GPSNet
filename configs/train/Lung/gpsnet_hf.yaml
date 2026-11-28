@@ -35,7 +35,7 @@ model:
   num_heads: 12
   hidden_size: 768
   depth: 6
-  decoder_depth: 12
+  decoder_depth: 12  # Note: src/rebuttal/runner.py overrides decoder_depth to 6 for all benchmark runs (see paper Table 7).
   gene_vocab_size: 960
   num_labels: 3
 dataset:

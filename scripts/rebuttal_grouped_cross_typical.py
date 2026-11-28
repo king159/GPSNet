@@ -22,13 +22,14 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--output', default='outputs/rebuttal/grouped_cross_attention/typical_cells')
     args = parser.parse_args()
-    assert os.getenv('SLURM_JOB_ID') and torch.cuda.is_available()
+    if not torch.cuda.is_available():
+        raise RuntimeError("CUDA GPU required.")
     torch.set_num_threads(4)
     torch.backends.cuda.matmul.allow_tf32 = True
     torch.backends.cudnn.allow_tf32 = True
     root = Path(args.output)
     root.mkdir(parents=True, exist_ok=True)
-    protocol = dict(job=os.environ['SLURM_JOB_ID'], node=os.uname().nodename,
+    protocol = dict(job=os.getenv('SLURM_JOB_ID'), node=os.uname().nodename,
         gpu=torch.cuda.get_device_name(), warmups=10, repetitions=30,
         encoder='sparse KNN', precision='BF16',
         selection='Test cells closest to the test median RNA count, with input size as the only selection criterion',

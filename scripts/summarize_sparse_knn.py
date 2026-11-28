@@ -135,8 +135,7 @@ def main():
         'K=256, checkpoint compatibility and whole-model checkpointed backward.',
         '- The original dense-mask backend remains selectable with knn_backend=dense. Default KNN uses sparse. '
         'Full attention omits redundant all-valid masks so optimized SDPA/FlashAttention is eligible.',
-        '- Only the existing .venv-rebuttal environment was used; no dependencies were installed. '
-        'Triton 3.6.0 and PyTorch 2.10.0+cu128 ran on A100-SXM4-80GB GPUs.', '',
+        '- The existing `.venv-rebuttal` environment uses Triton 3.6.0 and PyTorch 2.10.0+cu128.', '',
         '| Dataset | Original F1 (%) | Sparse F1 (%) | Maximum per-seed change (pp) |',
         '| --- | --- | --- | --- |',
     ]
@@ -195,7 +194,6 @@ def main():
         '- Raw re-evaluations and 27 permutation predictions: outputs/rebuttal/sparse_knn/validation/',
         '- Aggregate JSON/CSV and figures: outputs/rebuttal/sparse_knn/summary/',
         '- Exact model/kernel/measurement source snapshot: outputs/rebuttal/sparse_knn/source_snapshot/',
-        '- Slurm arrays: 21487 (initial scaling), 21488 (checkpoint/identity probes), 21501 (final scaling with transfer).',
     ]
     Path('docs/kdd27_sparse_knn_results.md').write_text('\n'.join(lines))
     print(json.dumps({'conditions': len(measurements), 'checkpoint_evaluations': 9,

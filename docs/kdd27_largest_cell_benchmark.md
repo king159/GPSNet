@@ -2,7 +2,7 @@
 
 For the subsequent decoder optimization and matched encoder/decoder comparisons, see [Grouped gene cross-attention optimization](kdd27_grouped_cross_attention.md). The measurements below retain the original decoder.
 
-Completed on 2026-10-07, Slurm job 21518, one NVIDIA A100-SXM4-80GB on compute-0006. The benchmark uses the existing `.venv-rebuttal` environment.
+Completed on 2026-10-07 using one GPU in the project environment.
 
 ## Cell selection
 
@@ -55,7 +55,7 @@ The encoder region is 369.70/74.27/129.51 ms for dense-mask/sparse/full, respect
 
 ### Follow-up: why sparse inference memory exceeds full attention
 
-A separate inference-only probe (Slurm job 21521) ran each backend in a fresh process on the same GPU and cell. Memory was measured before profiling, after ten warmups, without any preceding training. The profiler confirms six encoder FlashAttention calls for full attention; both modes use twelve memory-efficient SDPA calls in the unchanged decoder. Full attention therefore does not materialize a complete encoder attention-score matrix in GPU memory.
+A separate inference-only probe ran each backend in a fresh process on the same GPU and cell. Memory was measured before profiling, after ten warmups, without any preceding training. The profiler confirms six encoder FlashAttention calls for full attention; both modes use twelve memory-efficient SDPA calls in the unchanged decoder. Full attention therefore does not materialize a complete encoder attention-score matrix in GPU memory.
 
 | Fresh-process inference variant | Peak allocated memory (GB) |
 | --- | ---: |
@@ -97,7 +97,7 @@ For present genes, sparse versus dense-mask inference with the same checkpoint h
 
 - [Benchmark script](../scripts/rebuttal_largest_cell.py)
 - Selection across all nine dataset splits (`outputs/rebuttal/sparse_knn/largest_cell/selection.json`)
-- Protocol, input/checkpoint/source hashes and GPU identity (`outputs/rebuttal/sparse_knn/largest_cell/protocol.json`)
+- Protocol and input, checkpoint, and source hashes (`outputs/rebuttal/sparse_knn/largest_cell/protocol.json`)
 - All raw timing repetitions and memory measurements (`outputs/rebuttal/sparse_knn/largest_cell/measurements.json`)
 - Aggregated results and speedup ratios (`outputs/rebuttal/sparse_knn/largest_cell/summary.json`)
 - Completion and numerical agreement (`outputs/rebuttal/sparse_knn/largest_cell/complete.json`)

@@ -69,8 +69,8 @@ def main():
     p.add_argument("--warmups", type=int, default=10)
     p.add_argument("--output-root", default="outputs/rebuttal/sparse_knn/complexity")
     args = p.parse_args()
-    if not os.getenv("SLURM_JOB_ID") or not torch.cuda.is_available():
-        raise RuntimeError("Compute GPU required.")
+    if not torch.cuda.is_available():
+        raise RuntimeError("CUDA GPU required.")
     torch.set_num_threads(4)
     torch.manual_seed(101)
     torch.backends.cuda.matmul.allow_tf32 = True
@@ -92,7 +92,7 @@ def main():
         "uuid": str(torch.cuda.get_device_properties(0).uuid),
         "torch": torch.__version__,
         "node": os.uname().nodename,
-        "slurm_job": os.environ["SLURM_JOB_ID"],
+        "slurm_job": os.getenv("SLURM_JOB_ID"),
         "config": OmegaConf.to_container(config),
         "batch_size": 1,
         "knn": 256,

@@ -25,7 +25,8 @@ def main():
     parser.add_argument('--cross-backend', choices=('auto', 'grouped', 'dense'), default='auto')
     parser.add_argument('--output-root', default='outputs/rebuttal/grouped_cross_attention/validation_final')
     args = parser.parse_args()
-    assert os.getenv('SLURM_JOB_ID') and torch.cuda.is_available()
+    if not torch.cuda.is_available():
+        raise RuntimeError("CUDA GPU required.")
     torch.set_num_threads(4)
     torch.backends.cuda.matmul.allow_tf32 = True
     torch.backends.cudnn.allow_tf32 = True
@@ -44,7 +45,7 @@ def main():
         checkpoint_sha256=hashlib.sha256((source / 'best.pt').read_bytes()).hexdigest(),
         reference_predictions=str(reference_path),
         reference_sha256=hashlib.sha256(reference_path.read_bytes()).hexdigest(),
-        gpu=torch.cuda.get_device_name(), node=os.uname().nodename, job=os.environ['SLURM_JOB_ID'],
+        gpu=torch.cuda.get_device_name(), node=os.uname().nodename, job=os.getenv('SLURM_JOB_ID'),
         batch_size=16 if args.dataset == 'Lung' else 1, precision='BF16 autocast',
         thresholds=thresholds.tolist(), thresholds_refitted=False, retraining=False,
         cross_attention_backend=args.cross_backend, grouped_min_pairs=model.grouped_cross_attention_min_pairs,
